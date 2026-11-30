@@ -3,6 +3,9 @@
 // It reads no input, sends no key, never retries, and prints with textContent only.
 const SAMPLE = { 'X-Resurrect-Sample': '1' };
 
+// In video mode (?video=1) /video-mode.js sets this, and the printed answer has its names replaced.
+const shown = (text) => (typeof globalThis.__resurrectVideoMask === 'function' ? globalThis.__resurrectVideoMask(text) : text);
+
 // The route is fixed by the page build. Anything else is refused.
 function allowed(route) {
   return typeof route === 'string' && route.startsWith('/compat/') && !route.includes('//') && !route.includes(':');
@@ -29,12 +32,12 @@ function wire(button) {
       try { data = JSON.parse(await res.text()); } catch { data = null; }
       if (res.status >= 200 && res.status < 300) {
         const isSample = Boolean(data && data._resurrect && data._resurrect.sample === true);
-        status.textContent = `Status ${res.status}. ${isSample ? 'Recorded sample, not live data.' : 'The answer did not label itself as a sample, so do not read it as one.'}`;
-        body.textContent = data === null ? 'The answer was not JSON.' : JSON.stringify(data, null, 2);
+        status.textContent = shown(`Status ${res.status}. ${isSample ? 'Recorded sample, not live data.' : 'The answer did not label itself as a sample, so do not read it as one.'}`);
+        body.textContent = shown(data === null ? 'The answer was not JSON.' : JSON.stringify(data, null, 2));
         body.hidden = false;
       } else {
         const detail = data && typeof data.detail === 'string' ? data.detail : 'No detail was given.';
-        status.textContent = `Status ${res.status}. ${detail} Nothing was retried.`;
+        status.textContent = shown(`Status ${res.status}. ${detail} Nothing was retried.`);
       }
     } catch {
       status.textContent = 'The request did not go through. Nothing was retried.';

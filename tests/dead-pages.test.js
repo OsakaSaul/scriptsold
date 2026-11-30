@@ -80,7 +80,8 @@ for (const entry of registry.apis) {
     assert.ok(html.includes('id="main-content"'));
     assert.equal((html.match(/<main[ >]/g) || []).length, 1);
     const scripts = html.match(/<script[^>]*>/gi) || [];
-    assert.deepEqual(scripts, html.includes('data-try-route') ? ['<script src="/dead/try-it.js" defer>'] : [], 'only the try-it file, only on a page with the box');
+    // the video-mode gate and entry on every page; the try-it file only on a page with the box
+    assert.deepEqual(scripts, ['<script src="/video-gate.js">', '<script type="module" src="/video-page.js">', ...(html.includes('data-try-route') ? ['<script src="/dead/try-it.js" defer>'] : [])]);
     assert.ok(!/<script[^>]*>\s*[^<\s]/i.test(html), 'no inline script');
     assert.ok(!/\son[a-z]+=/i.test(html), 'no inline event handlers');
     assert.ok(html.includes('<a href="/" '), 'link home');

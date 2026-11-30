@@ -1,6 +1,6 @@
 # Devpost submission draft: Resurrect (scriptsold)
 
-Draft written 2026-11-23, updated 2026-11-30. Not submitted. Fill the form from this file after the checks at the bottom pass. Lines starting [SAUL: are blanks for you to fill; remove them before pasting.
+Draft written 2026-11-23, updated 2026-11-30. Not submitted. Fill the form from this file after the checks at the bottom pass. The owner's own words are in the Kiro section and the last Challenges item.
 
 From the official rules (read 2026-11-25): submissions close December 4, 2026, 2:00 pm Pacific (December 5, 7:00 am Japan time). Kiro credit requests close December 1, 12:00 pm Pacific.
 
@@ -58,10 +58,10 @@ What Kiro produced and what it did not: the specs, steering and the first hook w
 ### What Kiro actually did
 
 - Kiro app: the Kiro IDE (chat session).
-- Spec-driven development: tasks 10 to 19 from tasks.md, one commit each (23a948a, 0cc53ac, a454236, ccdad9b, 49dcce4, af65e53, 66aded5, d2e6165, 790c2b4, 7114934), plus a deploy fix (3a93969), a sample-mode fix (43d0745) and the deploy status lines (5ef985b). [SAUL: how that compared with vibe coding]
+- Spec-driven development: tasks 10 to 19 from tasks.md, one commit each (23a948a, 0cc53ac, a454236, ccdad9b, 49dcce4, af65e53, 66aded5, d2e6165, 790c2b4, 7114934), plus a deploy fix (3a93969), a sample-mode fix (43d0745) and the deploy status lines (5ef985b). Compared with vibe coding, each spec task was one sized run with tests and its own commit, so I could check every step against the spec instead of reviewing one large change.
 - Afterlife spec: requirements, design and tasks (0f65961, d6b9b37, 71b6b4a), then tasks A1 to A9 (6b22e50, a5a713c, db9bf34, b77366f, 1d9e26d, 62a5a7f, 6ee65ca, 07a21e6, 3aa035b), a copy fix (fe791ff), the 404 page, copy fixes and sign-up links (be05edc), and two deploy status commits (2ef54c9, fae6771). Every one starts with "Kiro:". Table and details: submission/kiro-usage.md, "The afterlife spec".
-- Agent hooks: both hooks were broken until 2026-11-30 and both were seen running after the fixes (details in submission/kiro-usage.md). What they caught: [SAUL: anything you saw a hook catch or save you; the agent saw no failure reported].
-- Steering: [SAUL: which steering rule changed what Kiro produced, if you saw one]
+- Agent hooks: both hooks were broken until 2026-11-30 and both were seen running after the fixes (details in submission/kiro-usage.md). What they caught: The secrets hook ran on saves and found nothing to block. Getting the hooks working was the real lesson: a path pattern written for forward slashes never matched Windows paths, so they never fired until Kiro found and fixed it.
+- Steering: No rule is claimed to have changed an output; the rules were in place for every run.
 - Property-based testing: no property test failed while Kiro worked.
 - Custom agents, MCP, powers: one MCP server, used five times in the evidence update and never before. Powers and custom agents not used.
 ## Challenges
@@ -70,7 +70,7 @@ What Kiro produced and what it did not: the specs, steering and the first hook w
 - Never inventing a field: where FoxAPIs has no value, the old field comes back as null with a reason.
 - Replacing a whole call inside a file without touching the lines around it.
 - Testing generated code without spending credits: it runs against recorded responses.
-- [SAUL: a challenge from your own Kiro sessions]
+- Both agent hooks looked registered but never ran. Kiro traced it through its own logs to a wrong hook type and a slash pattern that never matched Windows paths, fixed both, and proved the fix with a control save.
 
 ## What is next
 
@@ -115,7 +115,7 @@ Locally: npm test, then open public/index.html through any static server (npx se
 - [ ] Status line above says LIVE (deploy script ran and its curl check passed)
 - [ ] Kiro has really implemented work from tasks.md, and submission/kiro-usage.md and the section above were updated to say exactly what
 - [ ] Demo video is under 3 minutes, public on YouTube, no unlicensed music (script: submission/demo-script.md)
-- [ ] Third-party names in the video: the rules forbid third-party trademarks without permission. The script speaks none, and the names the app and code show on screen are to be covered as listed under Covers in submission/demo-script.md. Step through the finished video and check that none is readable
+- [ ] Third-party names in the video: the rules forbid third-party trademarks without permission. The script speaks none, and it is recorded on https://scriptsold.com/?video=1, where the pages show neutral labels instead of names (tests/video-mode.test.js). Video mode does not cover the editor, the terminal or the address bar; step through the finished video and check that no name is readable
 - [ ] The working application address in the form is https://scriptsold.com (the rules require a functional application URL)
 - [ ] New-project rule: the first commit here is dated 2026-11-23, inside the submission period that began October 30; disclose any earlier code brought in
 - [ ] Repository is public on GitHub with the MIT licence visible and .kiro at the root (git check-ignore -v .kiro prints nothing)

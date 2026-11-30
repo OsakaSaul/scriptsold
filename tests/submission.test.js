@@ -97,7 +97,7 @@ test('every commit id the submission docs cite exists and starts with "Kiro:"', 
   }
 });
 
-test('the demo script is under three minutes and its word counts are right', () => {
+test('the demo script is under 2:45 and its word counts are right', () => {
   const text = read('submission', 'demo-script.md');
   let total = 0;
   let seconds = 0;
@@ -110,6 +110,6 @@ test('the demo script is under three minutes and its word counts are right', () 
     seconds = Number(m[3]) * 60 + Number(m[4]);
   }
   assert.ok(total > 100);
-  assert.ok(seconds < 180, `ends at ${seconds}s`);
+  assert.ok(seconds < 165, `ends at ${seconds}s; the cap is 2:45`);
   assert.match(text, new RegExp(`Total: ${total} words`));
 });

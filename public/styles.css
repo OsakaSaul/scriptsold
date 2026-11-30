@@ -262,3 +262,5 @@ main :not(pre) > code { overflow-wrap: anywhere; }
 header.top h1 { overflow-wrap: anywhere; }
 .nf-list { columns: 2 260px; padding-left: 1.2em; }
 .signup { font-weight: 700; }
+/* Video mode: hidden until the names are replaced (public/video-gate.js, public/video-mode.js). */
+html.video-pending body { visibility: hidden; }

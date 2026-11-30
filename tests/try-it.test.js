@@ -112,16 +112,16 @@ test('the script sends no visitor text: it reads no field and the request has no
 
 test('the Proxycurl page loads only this file as script, with a policy that allows no inline script and no third party', () => {
   const html = readFileSync(join(root, 'public', 'dead', 'proxycurl', 'index.html'), 'utf8');
-  assert.deepEqual(html.match(/<script[^>]*>/g), ['<script src="/dead/try-it.js" defer>']);
+  assert.deepEqual(html.match(/<script[^>]*>/g), ['<script src="/video-gate.js">', '<script type="module" src="/video-page.js">', '<script src="/dead/try-it.js" defer>']);
   const csp = html.match(/Content-Security-Policy" content="([^"]*)"/)[1];
   assert.ok(!/unsafe-inline|unsafe-eval|https?:/.test(csp));
   assert.ok(/default-src 'self'/.test(csp) && !/script-src/.test(csp));
   assert.equal(html.match(/data-try-route="([^"]*)"/)[1], ROUTE);
 });
 
-test('no other dead page loads a script', () => {
+test('no other dead page loads the try-it script; every page loads only the two video-mode files', () => {
   const reg = JSON.parse(readFileSync(join(root, 'data', 'registry.json'), 'utf8'));
   for (const a of reg.apis.filter((x) => x.id !== 'proxycurl')) {
-    assert.ok(!/<script/i.test(readFileSync(join(root, 'public', 'dead', a.id, 'index.html'), 'utf8')), a.id);
+    assert.deepEqual(readFileSync(join(root, 'public', 'dead', a.id, 'index.html'), 'utf8').match(/<script[^>]*>/g), ['<script src="/video-gate.js">', '<script type="module" src="/video-page.js">'], a.id);
   }
 });

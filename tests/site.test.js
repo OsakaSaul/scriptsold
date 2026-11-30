@@ -58,6 +58,21 @@ test('copy rules: no model names, no scraping or public-data wording in pages, o
     for (const re of FORBIDDEN) assert.ok(!re.test(text), `${f} matches ${re}`);
   }
 });
+// Data vendor names that must not reach page copy. The registry and the engine data copy in public/engine keep
+// the internal text (it is data, not copy). public/video-terms.js is the list of names video mode hides, so it
+// must contain them; it is checked by tests/video-mode.test.js instead.
+const PAGE_ONLY_FORBIDDEN = [/similarweb/i];
+test('copy rules: no traffic-data vendor name in any page, script or stylesheet, or in src', () => {
+  const files = [
+    ...walk(join(root, 'public')).filter((f) => /\.(html|js|css)$/.test(f) && !f.includes(`${join('public', 'engine')}`) && !f.endsWith(join('public', 'video-terms.js'))),
+    ...walk(join(root, 'src')),
+  ];
+  assert.ok(files.length > 30);
+  for (const f of files) {
+    const text = readFileSync(f, 'utf8');
+    for (const re of PAGE_ONLY_FORBIDDEN) assert.ok(!re.test(text), `${f} matches ${re}`);
+  }
+});
 
 function visibleText(html) {
   return html

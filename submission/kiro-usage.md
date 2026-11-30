@@ -137,7 +137,6 @@ NEEDS SAUL before submitting:
 - Export the chat from the Kiro IDE and put it in the repository; the run logs do not replace it.
 - Decide whether five MCP calls in one run is enough to say the server was used while building. It is recorded exactly as it happened in .kiro/logs/mcp-fetch-run.md.
 - Restart Kiro once and check that its log shows `"registered":2` at session start. The corrected hooks worked in the running session without a restart, so this is a check, not a fix.
-- Fill the remaining [SAUL: blanks in submission/devpost.md that are your own opinion (challenges, how spec-driven compared with vibe coding).
 - Run the compat live path once with a real FoxAPIs key, or keep saying it was not run.
 Do not write that Kiro did more than the table above shows.
 

@@ -1,10 +1,25 @@
 import { resurrect } from './engine/resurrect.js';
 import { fieldRows } from './engine/fieldtable.js';
+import { applyVideoMode, maskText, maskTree } from './video-mode.js';
 
 const $ = (id) => document.getElementById(id);
 let registry;
 let catalog;
 let links;
+
+// Video mode (?video=1): names on screen are replaced by neutral labels. The engine always gets the
+// real text: the paste box shows the masked text and the real text is kept here, in memory only.
+const video = applyVideoMode(typeof document !== 'undefined' ? document : undefined);
+let realPaste = null;
+function setPaste(text) {
+  realPaste = text;
+  $('paste').value = video ? maskText(text) : text;
+}
+function getPaste() {
+  const shown = $('paste').value;
+  if (realPaste !== null && shown === (video ? maskText(realPaste) : realPaste)) return realPaste;
+  return shown;
+}
 
 // The only network requests this page makes are the GETs below, for its own
 // static files, when the page opens or an example button is pressed. They carry
@@ -74,6 +89,7 @@ function yard() {
     const when = a.status === 'ended' ? `ended ${a.date}` : a.status === 'scheduled' ? `ending ${a.date}` : 'no end date published';
     list.append(el('li', {}, el('span', { class: 'nm' }, a.name), el('span', { class: `badge ${a.status}` }, a.status), `${when}. `, extLink(a.source.url, 'Vendor notice', `Vendor notice for ${a.name}`)));
   }
+  if (video) maskTree(list);
 }
 
 function card(m, reduced) {
@@ -149,6 +165,7 @@ function render(r) {
     const show = (k) => {
       for (const b of tabs.children) b.setAttribute('aria-selected', String(b.dataset.k === k));
       panel.replaceChildren(codePanel(snippet[k]));
+      if (video) maskTree(panel);
     };
     for (const [k, label] of kinds) {
       const b = btn(label, `Show the ${label} replacement`, { role: 'tab', 'data-k': k, 'aria-selected': 'false', name: `${label} replacement code` });
@@ -182,11 +199,13 @@ function render(r) {
     out.append(el('h3', {}, 'Notes'), el('ul', { class: 'notes' }, ...r.notes.map((n) => el('li', {}, ...rich(n)))));
   }
   const res = $('result');
+  if (video) maskTree(res);
   res.hidden = false;
   res.focus();
 }
 
 $('clear').addEventListener('click', () => {
+  realPaste = null;
   $('paste').value = '';
   $('result').hidden = true;
   $('paste').focus();
@@ -195,7 +214,7 @@ $('clear').addEventListener('click', () => {
 $('go').addEventListener('click', () => {
   if (!registry) return;
   try {
-    render(resurrect($('paste').value, { registry, catalog, language: $('lang').value }));
+    render(resurrect(getPaste(), { registry, catalog, language: $('lang').value }));
   } catch (e) {
     $('summary').textContent = e.status === 413 ? 'That is larger than 100 KB. Paste a smaller piece.' : 'Something went wrong. Try a smaller piece of code.';
     $('result').hidden = false;
@@ -205,10 +224,20 @@ $('go').addEventListener('click', () => {
 for (const b of document.querySelectorAll('[data-example]')) {
   b.addEventListener('click', async () => {
     const res = await fetch(`examples/${b.dataset.example}`);
-    $('paste').value = await res.text();
+    setPaste(await res.text());
     const ext = b.dataset.example.split('.').pop();
     $('lang').value = ext === 'py' ? 'py' : 'js';
     $('go').click();
+  });
+}
+
+// In video mode a paste replaces the box with the masked text and keeps the real text for the engine.
+if (video) {
+  $('paste').addEventListener('paste', (e) => {
+    const text = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (typeof text !== 'string') return;
+    e.preventDefault();
+    setPaste(text);
   });
 }
 

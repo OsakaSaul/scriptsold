@@ -362,6 +362,7 @@ ${mapped.map((ep) => fieldsBlock(entry, ep, ctx.routes)).join('\n')}
 <meta name="description" content="${esc(m.description)}">
 <link rel="canonical" href="${esc(m.canonical)}">
 <link rel="stylesheet" href="/styles.css">
+<script src="/video-gate.js"></script>
 </head>
 <body>
 <a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content">Skip to the page</a>
@@ -375,7 +376,8 @@ ${parts.join('\n')}
 <footer>
 <p class="disclaimer">${esc(DISCLAIMER)}</p>
 <p>Built for Kiroween 2026. Source and licence (MIT): <a href="https://github.com/OsakaSaul/scriptsold" target="_blank" rel="noopener noreferrer" title="Source code on GitHub (opens in a new tab)" aria-label="Source code on GitHub, opens in a new tab">github.com/OsakaSaul/scriptsold</a>.</p>
-</footer>${script}
+</footer>
+<script type="module" src="/video-page.js"></script>${script}
 </body>
 </html>
 `;

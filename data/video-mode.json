@@ -1,0 +1,232 @@
+{
+  "about": "Video mode (?video=1): display-only labels that replace third-party service, company and person names on screen, so a recording shows none. The engine and detection never read this file. entries: a neutral label for each registry entry's full name. terms: other names, longest first at build time; label is used in prose, token inside identifiers, paths and host names. caseSensitive terms are ordinary words in lower case. word terms match only as whole words (so \"combining\" and \"metadata\" stay); every other term also matches inside identifiers and host names. notFollowedBy keeps X-Resurrect-Sample intact. Registry hosts and source domains are added by the build. Every URL or host on those domains shows as https://[old service address].",
+  "address": "[old service address]",
+  "entries": {
+    "proxycurl": "the old people-data API",
+    "clearbit-logo": "the old logo API",
+    "clearbit-enrichment": "the old enrichment API",
+    "bing-search": "the old web search API",
+    "instagram-basic-display": "the old photo-sharing display API",
+    "reversecontact-legacy": "the old reverse-lookup routes",
+    "reversecontact-activities": "the old activities API",
+    "dataforseo-pinterest": "the old social-media data API",
+    "lusha-person-v2": "the old contact-data API",
+    "google-custom-search": "the old custom search API",
+    "google-plus-api": "the old social network API",
+    "x-v11-search": "the old microblog search API",
+    "x-v11-statuses-filter": "the old microblog stream",
+    "x-v11-legacy-dm": "the old direct message API",
+    "x-v11-help-configuration": "the old configuration API",
+    "instagram-legacy-api": "the old photo-sharing platform API",
+    "crunchbase-v3": "the old company database API",
+    "yahoo-boss": "the old search partner API",
+    "alexa-awis": "the old web ranking API",
+    "fullcontact-v2-company": "the old company lookup API",
+    "linkedin-open-apis": "the old professional network API",
+    "pinterest-v3-v4": "the old pin-board API"
+  },
+  "terms": [
+    {
+      "match": "github.com/OsakaSaul/scriptsold",
+      "label": "the source repository",
+      "token": "repository"
+    },
+    {
+      "match": "Satya Nadella",
+      "label": "a sample person",
+      "token": "sampleperson"
+    },
+    {
+      "match": "Satya",
+      "label": "Sample",
+      "token": "sample"
+    },
+    {
+      "match": "Nadella",
+      "label": "Person",
+      "token": "person"
+    },
+    {
+      "match": "Reverse Contact",
+      "label": "the old service",
+      "token": "oldservice"
+    },
+    {
+      "match": "ReverseContact",
+      "label": "the old service",
+      "token": "oldservice"
+    },
+    {
+      "match": "The Next Web",
+      "label": "a news site",
+      "token": "news"
+    },
+    {
+      "match": "thenextweb",
+      "label": "a news site",
+      "token": "news"
+    },
+    {
+      "match": "SecurityWeek",
+      "label": "a news site",
+      "token": "news"
+    },
+    {
+      "match": "Computerworld",
+      "label": "a news site",
+      "token": "news"
+    },
+    {
+      "match": "ZipRecruiter",
+      "label": "a job board",
+      "token": "jobboard"
+    },
+    {
+      "match": "Indeed",
+      "label": "a job board",
+      "token": "jobboard",
+      "caseSensitive": true,
+      "word": true
+    },
+    {
+      "match": "Monster",
+      "label": "a job board",
+      "token": "jobboard",
+      "caseSensitive": true,
+      "word": true
+    },
+    {
+      "match": "SimilarWeb",
+      "label": "a traffic-data vendor",
+      "token": "trafficdata"
+    },
+    {
+      "match": "Proxycurl",
+      "label": "the old service",
+      "token": "oldservice"
+    },
+    {
+      "match": "Nubela",
+      "label": "the old vendor",
+      "token": "oldvendor"
+    },
+    {
+      "match": "Clearbit",
+      "label": "the old vendor",
+      "token": "oldvendor"
+    },
+    {
+      "match": "HubSpot",
+      "label": "another company",
+      "token": "othercompany"
+    },
+    {
+      "match": "DataForSEO",
+      "label": "the old data vendor",
+      "token": "oldvendor"
+    },
+    {
+      "match": "FullContact",
+      "label": "the old vendor",
+      "token": "oldvendor"
+    },
+    {
+      "match": "Crunchbase",
+      "label": "the old company database",
+      "token": "olddb"
+    },
+    {
+      "match": "Lusha",
+      "label": "the old vendor",
+      "token": "oldvendor"
+    },
+    {
+      "match": "Google+",
+      "label": "the old social network",
+      "token": "oldsocial"
+    },
+    {
+      "match": "Google",
+      "label": "the vendor",
+      "token": "vendor"
+    },
+    {
+      "match": "Microsoft",
+      "label": "the vendor",
+      "token": "vendor"
+    },
+    {
+      "match": "Facebook",
+      "label": "the vendor",
+      "token": "vendor"
+    },
+    {
+      "match": "Meta",
+      "label": "the vendor",
+      "token": "vendor",
+      "caseSensitive": true,
+      "word": true
+    },
+    {
+      "match": "Amazon",
+      "label": "the vendor",
+      "token": "vendor"
+    },
+    {
+      "match": "Yahoo",
+      "label": "the old portal",
+      "token": "oldportal"
+    },
+    {
+      "match": "BOSS",
+      "label": "the partner program",
+      "token": "partner",
+      "caseSensitive": true,
+      "word": true
+    },
+    {
+      "match": "Alexa",
+      "label": "the old ranking service",
+      "token": "oldrank"
+    },
+    {
+      "match": "Instagram",
+      "label": "the photo-sharing service",
+      "token": "photoapp"
+    },
+    {
+      "match": "Pinterest",
+      "label": "the pin-board service",
+      "token": "pinboard"
+    },
+    {
+      "match": "LinkedIn",
+      "label": "the professional network",
+      "token": "social"
+    },
+    {
+      "match": "Twitter",
+      "label": "the microblog service",
+      "token": "microblog"
+    },
+    {
+      "match": "X",
+      "label": "the microblog service",
+      "token": "microblog",
+      "caseSensitive": true,
+      "word": true,
+      "notFollowedBy": "-"
+    },
+    {
+      "match": "Bing",
+      "label": "the old search service",
+      "token": "oldsearch",
+      "word": true
+    },
+    {
+      "match": "GitHub",
+      "label": "the code host",
+      "token": "codehost"
+    }
+  ]
+}
