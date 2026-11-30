@@ -79,7 +79,9 @@ for (const entry of registry.apis) {
     assert.match(firstLink, /^<a class="skip" href="#main-content"/);
     assert.ok(html.includes('id="main-content"'));
     assert.equal((html.match(/<main[ >]/g) || []).length, 1);
-    assert.ok(!/<script/i.test(html), 'no script on this page yet');
+    const scripts = html.match(/<script[^>]*>/gi) || [];
+    assert.deepEqual(scripts, html.includes('data-try-route') ? ['<script src="/dead/try-it.js" defer>'] : [], 'only the try-it file, only on a page with the box');
+    assert.ok(!/<script[^>]*>\s*[^<\s]/i.test(html), 'no inline script');
     assert.ok(!/\son[a-z]+=/i.test(html), 'no inline event handlers');
     assert.ok(html.includes('<a href="/" '), 'link home');
     assert.ok(html.includes('<a href="/graveyard" '), 'link to the graveyard');

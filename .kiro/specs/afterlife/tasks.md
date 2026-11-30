@@ -39,7 +39,7 @@ Order: Part A (all 22 pages), then Part B (two routes), then Part C (evidence). 
   - Tests: fields section equals `fieldRows` or `rawNote`; counted line is right; credits text equals `creditsText`; no currency amount and no typed credit amount on any page; only Proxycurl has the box (1 of 22); the statement matches the route table for every entry; the Alexa page carries the dropped reason and its source and date; underscores appear only inside code elements; a11y contrast tests still pass.
   - _Requirements: 6.1 to 6.4, 7.1, 7.3, 7.5, 7.6, 11.2, 11.4_
 
-- [ ] A6. The try-it script
+- [x] A6. The try-it script
   - `public/dead/try-it.js`, about 40 lines: reads `data-try-route`, refuses anything not starting with `/compat/` or containing `//` or `:`, sends one GET with `X-Resurrect-Sample: 1` and no other header, prints the status and the body with `textContent`, shows the `detail` on an error including 429, never retries. Wire it into pages that have the box only.
   - Tests (tests/try-it.test.js): the file holds exactly one `fetch(`, no XHR, beacon, WebSocket or EventSource; run against the fake DOM used in tests/ui.test.js it prints a 200 sample (with the sample label), a 429 and a network error, makes exactly one request per click, and sends no visitor text; the CSP on the page stays without inline script and third-party loads.
   - _Requirements: 7.1 to 7.4, 7.7, 7.8, 12.2, 12.3_
