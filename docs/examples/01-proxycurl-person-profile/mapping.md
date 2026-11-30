@@ -2,7 +2,7 @@
 
 Status: Proxycurl ended 2025-07-04. Source: https://nubela.co/blog/goodbye-proxycurl/ (read 2026-11-23).
 
-Target: FoxAPIs POST /v1/enrich_person. 100 credits per call (catalog snapshot, measured).
+Target: FoxAPIs POST /v1/enrich_person. 200 credits per call (catalog snapshot, FoxAPIs pricing page, read 2026-11-30).
 
 Request: old parameter to new parameter
 

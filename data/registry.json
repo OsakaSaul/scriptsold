@@ -309,7 +309,7 @@
       "name": "Lusha Person API v2",
       "status": "scheduled",
       "date": "2026-11-30",
-      "summary": "The vendor's guide says the v2 person call carries a Sunset header since 18 May 2026 and is retired after a six-month overlap. It is still live today.",
+      "summary": "The vendor's guide says the v2 person call carries a Sunset header since 18 May 2026 and is retired after a six-month overlap. The vendor's announced retirement date is 30 November 2026.",
       "source": { "url": "https://docs.lusha.com/tutorials/v3-migration-guide", "read_on": "2026-11-30", "moved_from": "https://docs.lusha.com/tutorials/person-api-v1-deprecation" },
       "hosts": ["api.lusha.com"],
       "requirePath": true,

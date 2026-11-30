@@ -4,6 +4,19 @@
  "source": "FoxAPIs catalog.json (route list) and, where given, its endpoint credit table",
  "total": 153,
  "live": 153,
+ "amended": [
+  {
+   "method": "POST",
+   "path": "/v1/enrich_person",
+   "field": "credits",
+   "was": 100,
+   "was_source": "measured",
+   "now": 200,
+   "source": "https://foxapis.com/pricing",
+   "read_on": "2026-11-30",
+   "note": "Edited by hand because scripts/snapshot-catalog.mjs needs a local catalog.json that was not available. The next full snapshot replaces this file."
+  }
+ ],
  "endpoints": [
   {
    "path": "/account",
@@ -681,8 +694,8 @@
    "path": "/v1/enrich_person",
    "method": "POST",
    "status": "live",
-   "credits": 100,
-   "credits_source": "measured"
+   "credits": 200,
+   "credits_source": "FoxAPIs pricing page, read 2026-11-30"
   },
   {
    "path": "/v1/exec_compare",

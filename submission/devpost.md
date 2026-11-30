@@ -74,7 +74,7 @@ What Kiro produced and what it did not: the specs, steering and the first hook w
 Ideas, not built yet:
 
 - Run the compat route's key-forwarding path once against the real FoxAPIs API with a free key.
-- Settle the Enrich person credits: the FoxAPIs page says 200 credits a call, while the catalog snapshot, the sample and the README say 100.
+- Run a full catalog snapshot once a local FoxAPIs catalog.json is at hand; the Enrich person price in the current snapshot was edited by hand.
 - More dead APIs in the registry, each with a dated source.
 - In-place replacement for more languages.
 ## Built with
@@ -90,7 +90,7 @@ JavaScript (no dependencies), HTML, CSS, Node test runner, Cloudflare Pages and 
 - The compatibility route covers two Proxycurl calls (person profile and work email). Its sample mode was checked on the published site. Its path that forwards a key to FoxAPIs was tested only against a fake FoxAPIs, never the real one, and its timeout path has no test. The generated replacement code also returns the old field names itself.
 - Accessibility: contrast and the 360 px layout were measured; no screen reader or hand keyboard check was done (docs/accessibility.md).
 - All 22 source links answered on 2026-11-30; only the four that had moved were read in full.
-- The credits shown for the person-profile call come from a catalog snapshot of 2026-11-23 (100 credits). The FoxAPIs page read on 2026-11-30 says 200. This has not been reconciled.
+- The price shown for the person-profile call (200 credits) was set by hand in the catalog snapshot, from the FoxAPIs pricing page read on 2026-11-30, because the snapshot script needs a local catalog file that was not available. The recorded sample from 2026-11-22 cost 100 at that time and still says so.
 
 ## Names and affiliation
 
