@@ -260,3 +260,5 @@ main summary { cursor: pointer; font-weight: 700; padding: 8px 0; overflow-wrap:
 .g-card .g-more { margin: 8px 0 0; font-size: 0.92rem; }
 main :not(pre) > code { overflow-wrap: anywhere; }
 header.top h1 { overflow-wrap: anywhere; }
+.nf-list { columns: 2 260px; padding-left: 1.2em; }
+.signup { font-weight: 700; }

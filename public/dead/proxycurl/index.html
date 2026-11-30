@@ -23,7 +23,7 @@
 <ul>
 <li><strong>Person Profile</strong>: The old field list is the one in the engine's design notes; Nubela's own Person Profile reference is no longer online, so old field names are not re-verified here.</li>
 <li><strong>Work Email Lookup</strong>: The old response layout is not verified, so the FoxAPIs answer is returned unchanged. A real no-match answer has success, email (null), reason and <code>credits_used</code>. No old-to-new field table is claimed.</li>
-<li><strong>Person Lookup</strong>: The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.<code>linkedin_url</code> when found. FoxAPIs returns a confidence for the match, not the old similarity scores.</li>
+<li><strong>Person Lookup</strong>: The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in <code>profile.linkedin_url</code> when found. FoxAPIs returns a confidence for the match, not the old similarity scores.</li>
 </ul>
 </section>
 <section aria-labelledby="h-status">
@@ -1031,7 +1031,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre>
 <h4>Notes from the rewrite engine</h4>
 <ul>
-<li>Proxycurl Person Lookup: The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.<code>linkedin_url</code> when found. FoxAPIs returns a confidence for the match, not the old similarity scores.</li>
+<li>Proxycurl Person Lookup: The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in <code>profile.linkedin_url</code> when found. FoxAPIs returns a confidence for the match, not the old similarity scores.</li>
 <li>Proxycurl Person Lookup: FoxAPIs needs name; the old call did not have it, so a TODO placeholder was inserted. full name: <code>first_name</code> and <code>last_name</code> joined with a space.</li>
 </ul>
 </details>
@@ -1722,10 +1722,9 @@ curl -X GET &quot;https://nubela.co/proxycurl/api/credit-balance&quot;
 <p>Compat route: A compat route answers the old request: <code>GET /compat/proxycurl/api/v2/linkedin</code>. With the header <code>X-Resurrect-Sample: 1</code> it answers from a recorded sample and needs no key. Without it, it needs your own FoxAPIs key.</p>
 <h3>Work Email Lookup</h3>
 <p>The old response layout is not verified, so the FoxAPIs answer is returned unchanged. A real no-match answer has success, email (null), reason and <code>credits_used</code>. No old-to-new field table is claimed.</p>
-<p>No field table is claimed.</p>
 <p>Compat route: A compat route answers the old request: <code>GET /compat/proxycurl/api/linkedin/profile/email</code>. With the header <code>X-Resurrect-Sample: 1</code> it answers from a recorded sample and needs no key. Without it, it needs your own FoxAPIs key.</p>
 <h3>Person Lookup</h3>
-<p>The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.<code>linkedin_url</code> when found. FoxAPIs returns a confidence for the match, not the old similarity scores.</p>
+<p>The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in <code>profile.linkedin_url</code> when found. FoxAPIs returns a confidence for the match, not the old similarity scores.</p>
 <p>No field table is claimed.</p>
 <p>Compat route: Mapped, but no compat route has been built.</p>
 </section>
@@ -1742,6 +1741,11 @@ curl -X GET &quot;https://nubela.co/proxycurl/api/credit-balance&quot;
 <p>The button needs JavaScript. The same request from a terminal:</p>
 <pre tabindex="0"><code>curl -H "X-Resurrect-Sample: 1" "https://scriptsold.com/compat/proxycurl/api/v2/linkedin"</code></pre>
 </noscript>
+</section>
+<section aria-labelledby="h-key">
+<h2 id="h-key">Your own FoxAPIs key</h2>
+<p>Live answers from the compat route and the revived code need a FoxAPIs key.</p>
+<p class="signup"><a href="https://foxapis.com/signup?from=scriptsold&amp;return=https%3A%2F%2Fscriptsold.com%2Fdead%2Fproxycurl%2F" title="Get a free FoxAPIs key, then come back to this page" aria-label="Get a free key from FoxAPIs, then come back to this page">Get a free key</a> or <a href="https://foxapis.com/login?from=scriptsold&amp;return=https%3A%2F%2Fscriptsold.com%2Fdead%2Fproxycurl%2F" title="Sign in to FoxAPIs, then come back to this page" aria-label="Sign in to FoxAPIs, then come back to this page">Sign in</a></p>
 </section>
 </main>
 <footer>

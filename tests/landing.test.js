@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { root, data } from './helpers.js';
-import { PAGES } from './pages.js';
+import { SITE_PAGES } from './pages.js';
+import { signupHrefs } from '../scripts/page-parts.mjs';
+const SIGNUP_LINK = /href="https:\/\/foxapis\.com\/(signup|login)\?from=scriptsold&amp;return=/;
 
 const ORIGIN = JSON.parse(readFileSync(join(root, 'data', 'site.json'), 'utf8')).origin;
 
@@ -90,7 +92,7 @@ test('the page script makes only same-site GETs, none on the paste path', () => 
 });
 
 test('the page loads nothing from another site and the policy forbids it', () => {
-  for (const f of PAGES) {
+  for (const f of SITE_PAGES) {
     const html = read('public', f);
     assert.match(html, /connect-src 'self'/.test(html) ? /./ : /default-src 'self'/);
     for (const m of html.matchAll(/<(script|img|link|iframe|source)\b[^>]*\b(src|href)="(https?:[^"]+)"/g)) {
@@ -135,12 +137,16 @@ test('every http link in the page is either in the verified list, the repository
   const allowed = new Set([...links.endpoints, ...links.alternatives, ...links.general].map((l) => l.url));
   allowed.add('https://github.com/OsakaSaul/scriptsold');
   allowed.add(`${ORIGIN}/`); // the canonical link
-  for (const m of indexHtml.matchAll(/href="(https?:[^"]+)"/g)) assert.ok(allowed.has(m[1]), `${m[1]} is not a verified link`);
+  const own = signupHrefs(ORIGIN, '/');
+  allowed.add(own.signup);
+  allowed.add(own.login);
+  for (const m of indexHtml.matchAll(/href="(https?:[^"]+)"/g)) assert.ok(allowed.has(m[1].replace(/&amp;/g, '&')), `${m[1]} is not a verified link`);
   for (const a of data.registry.apis) assert.match(a.source.url, /^https:\/\//);
 });
 
 test('links that open another site use a new tab with noopener noreferrer', () => {
-  const tags = [...indexHtml.matchAll(/<a\b[^>]*href="https?:[^>]*>/g)].map((m) => m[0]);
+  // The sign-up and sign-in links are plain same-tab links by request; every other outside link opens a new tab.
+  const tags = [...indexHtml.matchAll(/<a\b[^>]*href="https?:[^>]*>/g)].map((m) => m[0]).filter((t) => !SIGNUP_LINK.test(t));
   assert.ok(tags.length >= 3);
   for (const t of tags) {
     assert.match(t, /target="_blank"/, t);
@@ -178,7 +184,7 @@ function tags(html, names) {
 const attr = (a, k) => (a.match(new RegExp(`\\b${k}="([^"]*)"`)) || [])[1];
 
 test('every control and link in the page has a title and an aria-label', () => {
-  for (const f of PAGES) {
+  for (const f of SITE_PAGES) {
     const found = tags(read('public', f), ['button', 'select', 'textarea', 'input', 'a']);
     assert.ok(found.length >= 3);
     for (const t of found) {

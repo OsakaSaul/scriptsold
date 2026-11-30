@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { buildDeadPages } from './dead-pages.mjs';
 import { sitemapXml, robotsTxt } from './sitemap.mjs';
-import { esc, rich, loadLinkCheck, loadSite, linkFlagMap, linkFlagParagraph } from './page-parts.mjs';
+import { esc, rich, loadLinkCheck, loadSite, linkFlagMap, linkFlagParagraph, signupParagraph } from './page-parts.mjs';
 
 // Regenerates src/compat/bundle-data.js from the registry and fixtures.
 // Called by buildSite() so the Pages Function always has fresh data.
@@ -73,6 +73,53 @@ export function buildSite() {
   const { registry: reg } = loadData();
   writeFileSync(join(pub, 'sitemap.xml'), sitemapXml(loadSite().origin, reg));
   writeFileSync(join(pub, 'robots.txt'), robotsTxt(loadSite().origin));
+  writeFileSync(join(pub, 'index.html'), indexWithSignup(readFileSync(join(pub, 'index.html'), 'utf8'), loadSite().origin));
+  writeFileSync(join(pub, '404.html'), notFoundPage(reg));
+}
+
+// The home page is hand-written; the build fills only the block between the signup markers.
+export function indexWithSignup(html, origin) {
+  const re = /( *)<!-- signup:start -->\n[\s\S]*?<!-- signup:end -->/;
+  if (!re.test(html)) throw new Error('public/index.html has no signup markers');
+  return html.replace(re, (m, ind) => `${ind}<!-- signup:start -->\n${ind}${signupParagraph(origin, '/')}\n${ind}<!-- signup:end -->`);
+}
+
+// public/404.html. Cloudflare Pages serves it with HTTP 404 for any path that has no file.
+// Absolute paths, because it answers at any depth. No canonical link: it is not a page to index.
+export function notFoundPage(registry = loadData().registry) {
+  const items = registry.apis.map((a) => `<li><a href="/dead/${esc(a.id)}/" title="The page for ${esc(a.name)}" aria-label="The page for ${esc(a.name)}">${esc(a.name)}</a></li>`);
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Resurrect: nothing rests here (404)</title>
+<meta name="description" content="There is no page at this address.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the list of pages" aria-label="Skip to the list of pages">Skip to the list</a>
+<header class="top">
+<h1>Nothing rests at this address</h1>
+<p class="lead">This page does not exist (HTTP 404). Go back to the <a href="/" title="Back to the paste box" aria-label="Home: back to the paste box">Home</a> page, walk the <a href="/graveyard" title="Every tracked API with its dated notice" aria-label="The graveyard: every tracked API">graveyard</a>, or open one of the pages below.</p>
+</header>
+<main id="main-content">
+<section aria-labelledby="h-dead">
+<h2 id="h-dead">One page per dead API</h2>
+<ul class="nf-list">
+${items.join('\n')}
+</ul>
+</section>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.</p>
+<p>Built for Kiroween 2026. Source and licence (MIT): <a href="https://github.com/OsakaSaul/scriptsold" target="_blank" rel="noopener noreferrer" title="Source code on GitHub (opens in a new tab)" aria-label="Source code on GitHub, opens in a new tab">github.com/OsakaSaul/scriptsold</a>.</p>
+</footer>
+</body>
+</html>
+`;
 }
 
 export function graveyardPage(linkCheck = loadLinkCheck()) {

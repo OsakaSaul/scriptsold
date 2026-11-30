@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { root } from './helpers.js';
-import { PAGES } from './pages.js';
+import { SITE_PAGES } from './pages.js';
 import { trimmedCatalog, graveyardPage } from '../scripts/build-site.mjs';
 
 const SECRET_SHAPES = new RegExp(['s' + 'k_(live|test)_', 'gh[po]_[A-Za-z0-9]{20}', 'xox[baprs]-[A-Za-z0-9-]{10}', 'AK' + 'IA[0-9A-Z]{16}', '-----BEGIN [A-Z ]*PRIV' + 'ATE KEY'].join('|'));
@@ -69,7 +69,7 @@ function visibleText(html) {
 }
 
 test('copy rules: no markdown bold and no underscores in visible page copy', () => {
-  for (const f of PAGES) {
+  for (const f of SITE_PAGES) {
     const text = visibleText(read('public', f));
     assert.ok(!text.includes('**'), `${f} has markdown bold`);
     assert.ok(!text.includes('_'), `${f} has an underscore in visible copy: ${text.match(/.{20}_.{20}/)}`);
@@ -80,7 +80,7 @@ test('copy rules: no markdown bold and no underscores in visible page copy', () 
 });
 
 test('every page carries the disclaimer, a title and the language attribute', () => {
-  for (const f of PAGES) {
+  for (const f of SITE_PAGES) {
     const html = read('public', f);
     assert.ok(html.includes('Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.'));
     assert.match(html, /<title>[^<]{5,}<\/title>/);
@@ -91,7 +91,7 @@ test('every page carries the disclaimer, a title and the language attribute', ()
 });
 
 test('the UI has no performance claims and does not name data vendors or say identical', () => {
-  for (const f of PAGES) {
+  for (const f of SITE_PAGES) {
     const text = visibleText(read('public', f));
     assert.ok(!/\b(fast|faster|instant|accurate|accuracy|uptime|identical|same data)\b/i.test(text), f);
     assert.ok(!/\d+\s?%/.test(text), f);

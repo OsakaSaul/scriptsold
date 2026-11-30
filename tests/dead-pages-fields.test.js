@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { data, root } from './helpers.js';
-import { buildDeadPages, renderPage, routeFor } from '../scripts/dead-pages.mjs';
+import { buildDeadPages, renderPage, routeFor, NO_TABLE_SAID } from '../scripts/dead-pages.mjs';
 import { fieldRows } from '../src/fieldtable.js';
 import { creditsText } from '../src/registry.js';
 import { esc, rich, loadLinkCheck, loadSite } from '../scripts/page-parts.mjs';
@@ -46,7 +46,10 @@ test('a field table equals fieldRows, with the counted line, when the old shape 
       }
     } else {
       assert.ok(f.includes(rich(ep.mapping.result.pageNote || ep.mapping.result.rawNote)), `${ep.id} note unchanged`);
-      assert.ok(f.includes('<p>No field table is claimed.</p>'));
+      const note = ep.mapping.result.pageNote || ep.mapping.result.rawNote;
+      const said = (f.match(/No field table is claimed\./g) || []).length;
+      assert.equal(said, NO_TABLE_SAID.test(note) ? 0 : 1, `${api.id}/${ep.id}: the sentence once, not after a note that says it`);
+      assert.ok(/field table is claimed/i.test(f), `${api.id}/${ep.id}: the block says no table is claimed`);
       assert.equal((f.match(/<tr><td>/g) || []).length, nulls.length, `${ep.id} shows exactly the null rows`);
       for (const r of nulls) assert.ok(f.includes(rich(r.note)));
     }

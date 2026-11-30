@@ -8,7 +8,7 @@ import { statusPhrase } from '../src/emit.js';
 import { fieldRows } from '../src/fieldtable.js';
 import { creditsText } from '../src/registry.js';
 import { loadData } from '../src/node.js';
-import { esc, rich, loadLinkCheck, loadSite, loadCompatRoutes, linkFlagMap, linkFlagParagraph } from './page-parts.mjs';
+import { esc, rich, loadLinkCheck, loadSite, loadCompatRoutes, linkFlagMap, linkFlagParagraph, signupParagraph } from './page-parts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -230,6 +230,14 @@ function routeStatement(route) {
   return 'Mapped, but no compat route has been built.';
 }
 
+// A registry note that already says no field table is claimed (in any wording).
+export const NO_TABLE_SAID = /\bno\b[^.]*\bfield table is claimed\b/i;
+
+// True when any endpoint of the entry has a compat route (with or without a sample).
+export function hasCompatRoute(entry, routes) {
+  return entry.endpoints.some((ep) => ['sample', 'live-only'].includes(routeFor(entry, ep, routes).kind));
+}
+
 function fieldsBlock(entry, ep, routes) {
   const m = ep.mapping;
   const rows = fieldRows(ep);
@@ -247,8 +255,10 @@ ${list.map((r) => `<tr><td><code>${esc(r.old)}</code></td><td>${r.rule === 'null
     out.push(`<p>The old field names come back. ${rows.length - nulls.length} of ${rows.length} fields are filled from FoxAPIs and ${nulls.length} come back null, each with its reason below.</p>`);
     out.push(table(rows));
   } else {
-    out.push(`<p>${rich(m.result.pageNote || m.result.rawNote)}</p>`);
-    out.push('<p>No field table is claimed.</p>');
+    const note = m.result.pageNote || m.result.rawNote;
+    out.push(`<p>${rich(note)}</p>`);
+    // The sentence once only: skip it when the registry note already says so.
+    if (!NO_TABLE_SAID.test(note)) out.push('<p>No field table is claimed.</p>');
     if (nulls.length) {
       out.push(`<p>The registry does list ${nulls.length} old fields that come back null:</p>`);
       out.push(table(nulls));
@@ -337,6 +347,9 @@ ${mapped.map((ep) => fieldsBlock(entry, ep, ctx.routes)).join('\n')}
   }
   const tryIt = tryItSection(entry, ctx);
   parts.push(tryIt);
+  if (hasCompatRoute(entry, ctx.routes)) {
+    parts.push(`<section aria-labelledby="h-key">\n<h2 id="h-key">Your own FoxAPIs key</h2>\n<p>Live answers from the compat route and the revived code need a FoxAPIs key.</p>\n${signupParagraph(origin, `/dead/${entry.id}/`)}\n</section>`);
+  }
   const script = tryIt.includes('data-try-route') ? '\n<script src="/dead/try-it.js" defer></script>' : '';
   return `<!doctype html>
 <html lang="en">
