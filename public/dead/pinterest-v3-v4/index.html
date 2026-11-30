@@ -23,6 +23,55 @@
 <p class="dead-summary">Pinterest's developer community post (1 February 2023) says v3 and v4 endpoints would no longer be supported beginning July 2023 and that support moves to v5. It says unsupported, not switched off, so this is shown as moved.</p>
 <p><a href="https://community.pinterest.biz/t/pinterest-api-migration-required-by-june-2023/1374" target="_blank" rel="noopener noreferrer" title="Source notice for Pinterest API v3 and v4 (opens in a new tab)" aria-label="Source notice for Pinterest API v3 and v4, opens in a new tab">Source notice</a>, read 2026-11-23.</p>
 </section>
+<section aria-labelledby="h-calls">
+<h2 id="h-calls">Old call and revived code</h2>
+<details id="ep-v3_v4" open>
+<summary>v3 and v4 endpoints: <code>GET /v3/pins/</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>api.pinterest.com</code></dd>
+<dt>Path</dt><dd><code>/v3/pins/</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://api.pinterest.com/v3/pins/`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://api.pinterest.com/v3/pins/&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://api.pinterest.com/v3/pins/&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>FoxAPIs reads a single Pinterest pin by its address (POST /v1/visual/pinterest/pin). That is not the same call as the old listing calls, so nothing is mapped.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://api.pinterest.com/v3/pins/`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://api.pinterest.com/v3/pins/&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://api.pinterest.com/v3/pins/&quot;
+</code></pre>
+</details>
+</section>
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.</p>

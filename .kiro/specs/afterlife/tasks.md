@@ -27,7 +27,7 @@ Order: Part A (all 22 pages), then Part B (two routes), then Part C (evidence). 
   - Tests (tests/dead-pages.test.js, generated from the registry): file exists; title and heading; description; status word, date, summary; source link attributes and read date; link-check flag when the report has one; disclaimer; `lang`, viewport, skip link first and pointing at an existing id, one `<main>`; no inline script; a stale-page test (committed pages equal the build output).
   - _Requirements: 1.1, 1.2, 1.3, 1.5, 2.1 to 2.4, 3.1 to 3.5, 11.3, 12.1_
 
-- [ ] A4. Page renderer, part 2: old call and revived code
+- [x] A4. Page renderer, part 2: old call and revived code
   - One `<details>` per endpoint (open for the first mapped endpoint): method, host, path, parameter names, provenance sentence (`oldPathStatus` or "The registry records no provenance for this path."), the example call in three languages labelled "Example call built from the registry"; for a mapped endpoint the engine's rewritten example per language plus the standalone JavaScript and Python snippets, the credits line and the verified FoxAPIs link when one exists; for an unmapped endpoint the reason unchanged, the example with the engine's marker and no FoxAPIs URL.
   - Tests: provenance text per endpoint (27 of 39 use the fixed sentence); code in the page equals what the engine returns; no key and no FoxAPIs URL on unmapped endpoints; `$FOXAPIS_KEY` used and no key shown; every JavaScript block passes an import check and every Python block compiles (one batched Python process; report the run time).
   - _Requirements: 4.1 to 4.3, 5.1 to 5.5, 13.1_

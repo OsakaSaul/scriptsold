@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { resurrect } from '../src/resurrect.js';
 import { statusPhrase } from '../src/emit.js';
+import { creditsText } from '../src/registry.js';
 import { loadData } from '../src/node.js';
 import { esc, rich, loadLinkCheck, loadSite, linkFlagMap, linkFlagParagraph } from './page-parts.mjs';
 
@@ -148,7 +149,66 @@ export function pageModel(entry, { origin, linkCheck }) {
   };
 }
 
-export function renderPage(entry, { origin, linkCheck }) {
+let foxLinksCache;
+function loadFoxLinks() {
+  if (!foxLinksCache) foxLinksCache = JSON.parse(readFileSync(join(root, 'data', 'foxapis-links.json'), 'utf8'));
+  return foxLinksCache;
+}
+
+const LANG_LABEL = { js: 'JavaScript', py: 'Python', curl: 'curl' };
+const PROVENANCE_NONE = 'The registry records no provenance for this path.';
+
+const block = (label, text) => `<p class="dead-label">${esc(label)}</p>\n<pre tabindex="0"><code>${esc(text)}</code></pre>`;
+
+// One <details> per endpoint: the old call, and either the revived code or the reason there is none.
+function endpointSection(entry, ep, open, ctx) {
+  const { registry, catalog } = ctx;
+  const method = (ep.method || 'GET').toUpperCase();
+  const [host, ...otherHosts] = entry.hosts;
+  const params = ep.oldParams || [];
+  const revived = {};
+  for (const lang of LANGS) revived[lang] = resurrect(exampleCall(entry, ep, lang), { registry, catalog, language: lang });
+  const out = [];
+  out.push(`<details id="ep-${esc(ep.id)}"${open ? ' open' : ''}>
+<summary>${rich(ep.name)}: <code>${esc(method)} ${esc(ep.oldPath)}</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>${esc(method)}</dd>
+<dt>Host</dt><dd><code>${esc(host)}</code>${otherHosts.length ? `; the registry also lists ${otherHosts.map((h) => `<code>${esc(h)}</code>`).join(', ')}` : ''}</dd>
+<dt>Path</dt><dd><code>${esc(ep.oldPath)}</code></dd>
+<dt>Parameters</dt><dd>${params.length ? params.map((x) => `<code>${esc(x)}</code>`).join(', ') : 'none listed'}</dd>
+</dl>
+<p>${ep.oldPathStatus ? rich(ep.oldPathStatus) : PROVENANCE_NONE}</p>
+<h4>Example call built from the registry</h4>
+${LANGS.map((l) => block(LANG_LABEL[l], exampleCall(entry, ep, l))).join('\n')}`);
+  if (ep.mapping) {
+    const mp = ep.mapping;
+    const snip = revived.js.snippets[0];
+    const link = !mp.verification && (ctx.links.endpoints || []).find((e) => e.path === mp.foxapis.path);
+    out.push(`<h3>Revived code</h3>
+<p>Replaces the call with FoxAPIs <code>${esc(mp.foxapis.method)} ${esc(mp.foxapis.path)}</code>. ${esc(creditsText(mp.foxapis, catalog))}.${mp.async ? ' This call is asynchronous: it answers with a job id and the code polls until the job is done.' : ''}${mp.verification ? ' Unverified: see the notice at the top of the page.' : ''} The key is read from the environment variable <code>FOXAPIS_KEY</code>.</p>${link ? `
+<p><a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer" title="${esc(link.label)} (opens in a new tab)" aria-label="${esc(link.label)}, opens in a new tab">${esc(link.label)}</a></p>` : ''}
+<h4>Your example call, rewritten in place</h4>
+${LANGS.map((l) => block(LANG_LABEL[l], revived[l].code)).join('\n')}
+<h4>Standalone code</h4>
+${block('JavaScript', snip.js)}
+${block('Python', snip.py)}`);
+    const notes = revived.js.notes;
+    if (notes.length) out.push(`<h4>Notes from the rewrite engine</h4>\n<ul>\n${notes.map((n) => `<li>${rich(n)}</li>`).join('\n')}\n</ul>`);
+  } else {
+    out.push(`<h3>No FoxAPIs equivalent</h3>
+<p>${rich(ep.noEquivalentReason)}</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+${LANGS.map((l) => block(LANG_LABEL[l], revived[l].code)).join('\n')}`);
+  }
+  out.push('</details>');
+  return out.join('\n');
+}
+
+export function renderPage(entry, ctx = {}) {
+  if (!ctx.registry) Object.assign(ctx, loadData());
+  if (!ctx.links) ctx.links = loadFoxLinks();
+  const { origin, linkCheck } = ctx;
   const m = pageModel(entry, { origin, linkCheck });
   const name = esc(entry.name);
   const parts = [];
@@ -175,6 +235,11 @@ ${m.partial.map((i) => `<li><strong>${rich(i.endpoint)}</strong>: ${rich(i.text)
 <p><span class="badge ${esc(m.statusWord)}">${esc(m.statusWord)}${m.statusDate ? ' ' + esc(m.statusDate) : ''}</span> ${name} ${esc(m.statusText)}.</p>
 <p class="dead-summary">${rich(m.summary)}</p>
 <p><a href="${esc(m.source.url)}" target="_blank" rel="noopener noreferrer" title="Source notice for ${name} (opens in a new tab)" aria-label="Source notice for ${name}, opens in a new tab">Source notice</a>, read ${esc(m.source.readOn)}.</p>${flagHtml}${ambiguous}
+</section>`);
+  const firstMapped = entry.endpoints.findIndex((e) => e.mapping);
+  parts.push(`<section aria-labelledby="h-calls">
+<h2 id="h-calls">Old call and revived code</h2>
+${entry.endpoints.map((ep, i) => endpointSection(entry, ep, i === (firstMapped >= 0 ? firstMapped : 0), ctx)).join('\n')}
 </section>`);
   return `<!doctype html>
 <html lang="en">
@@ -214,7 +279,7 @@ export function buildDeadPages({ write = true, registry, catalog, linkCheck, ori
   if (!origin) origin = loadSite().origin;
   assertDetected(registry, catalog);
   const pages = new Map();
-  for (const entry of registry.apis) pages.set(entry.id, renderPage(entry, { origin, linkCheck }));
+  for (const entry of registry.apis) pages.set(entry.id, renderPage(entry, { origin, linkCheck, registry, catalog }));
   if (write) {
     mkdirSync(outDir, { recursive: true });
     for (const d of readdirSync(outDir, { withFileTypes: true })) {

@@ -23,6 +23,55 @@
 <p class="dead-summary">The Next Web (11 March 2016) reports Yahoo's notice that BOSS users must switch to Yahoo Partner Ads by 31 March 2016. The article does not use the word discontinued; the date is the vendor's switch-by date.</p>
 <p><a href="https://thenextweb.com/news/yahoo-killing-off-products-sidelining-search-access-developers" target="_blank" rel="noopener noreferrer" title="Source notice for Yahoo BOSS Search API (opens in a new tab)" aria-label="Source notice for Yahoo BOSS Search API, opens in a new tab">Source notice</a>, read 2026-11-23.</p>
 </section>
+<section aria-labelledby="h-calls">
+<h2 id="h-calls">Old call and revived code</h2>
+<details id="ep-search" open>
+<summary>BOSS web search: <code>GET /ysearch/web</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>yboss.yahooapis.com</code></dd>
+<dt>Path</dt><dd><code>/ysearch/web</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>host and path as commonly called; the article does not print them</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://yboss.yahooapis.com/ysearch/web`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://yboss.yahooapis.com/ysearch/web&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://yboss.yahooapis.com/ysearch/web&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>There is no web search endpoint in the FoxAPIs catalog. Nothing is mapped.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://yboss.yahooapis.com/ysearch/web`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://yboss.yahooapis.com/ysearch/web&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://yboss.yahooapis.com/ysearch/web&quot;
+</code></pre>
+</details>
+</section>
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.</p>

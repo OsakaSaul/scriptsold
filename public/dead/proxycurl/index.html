@@ -32,6 +32,1654 @@
 <p class="dead-summary">The whole service was shut down. The vendor's founder post says LinkedIn filed a lawsuit in January 2025 and that closing Proxycurl was needed to comply with the settlement.</p>
 <p><a href="https://nubela.co/blog/goodbye-proxycurl/" target="_blank" rel="noopener noreferrer" title="Source notice for Proxycurl (opens in a new tab)" aria-label="Source notice for Proxycurl, opens in a new tab">Source notice</a>, read 2026-11-23.</p>
 </section>
+<section aria-labelledby="h-calls">
+<h2 id="h-calls">Old call and revived code</h2>
+<details id="ep-person_profile" open>
+<summary>Person Profile: <code>GET /proxycurl/api/v2/linkedin</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/v2/linkedin</code></dd>
+<dt>Parameters</dt><dd><code>url</code>, <code>fallback_to_cache</code>, <code>use_cache</code>, <code>skills</code>, <code>inferred_salary</code>, <code>personal_email</code>, <code>personal_contact_number</code>, <code>twitter_profile_id</code>, <code>facebook_profile_id</code>, <code>github_profile_id</code>, <code>extra</code></dd>
+</dl>
+<p>confirmed in the Nubela documentation snippet quoted in the FoxAPIs alternatives page (2026-11-23)</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall(url, fallback_to_cache, use_cache, skills, inferred_salary, personal_email, personal_contact_number, twitter_profile_id, facebook_profile_id, github_profile_id, extra) {
+  const res = await fetch(`https://nubela.co/proxycurl/api/v2/linkedin?url=${url}&amp;fallback_to_cache=${fallback_to_cache}&amp;use_cache=${use_cache}&amp;skills=${skills}&amp;inferred_salary=${inferred_salary}&amp;personal_email=${personal_email}&amp;personal_contact_number=${personal_contact_number}&amp;twitter_profile_id=${twitter_profile_id}&amp;facebook_profile_id=${facebook_profile_id}&amp;github_profile_id=${github_profile_id}&amp;extra=${extra}`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call(url, fallback_to_cache, use_cache, skills, inferred_salary, personal_email, personal_contact_number, twitter_profile_id, facebook_profile_id, github_profile_id, extra):
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/v2/linkedin?url={url}&amp;fallback_to_cache={fallback_to_cache}&amp;use_cache={use_cache}&amp;skills={skills}&amp;inferred_salary={inferred_salary}&amp;personal_email={personal_email}&amp;personal_contact_number={personal_contact_number}&amp;twitter_profile_id={twitter_profile_id}&amp;facebook_profile_id={facebook_profile_id}&amp;github_profile_id={github_profile_id}&amp;extra={extra}&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/v2/linkedin?url=$URL&amp;fallback_to_cache=$FALLBACK_TO_CACHE&amp;use_cache=$USE_CACHE&amp;skills=$SKILLS&amp;inferred_salary=$INFERRED_SALARY&amp;personal_email=$PERSONAL_EMAIL&amp;personal_contact_number=$PERSONAL_CONTACT_NUMBER&amp;twitter_profile_id=$TWITTER_PROFILE_ID&amp;facebook_profile_id=$FACEBOOK_PROFILE_ID&amp;github_profile_id=$GITHUB_PROFILE_ID&amp;extra=$EXTRA&quot;
+</code></pre>
+<h3>Revived code</h3>
+<p>Replaces the call with FoxAPIs <code>POST /v1/enrich_person</code>. 200 credits per call (catalog snapshot, FoxAPIs pricing page, read 2026-11-30). The key is read from the environment variable <code>FOXAPIS_KEY</code>.</p>
+<p><a href="https://foxapis.com/api/research/enrich_person/" target="_blank" rel="noopener noreferrer" title="FoxAPIs page for Enrich person (opens in a new tab)" aria-label="FoxAPIs page for Enrich person, opens in a new tab">FoxAPIs page for Enrich person</a></p>
+<h4>Your example call, rewritten in place</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>// RESURRECT: replaces the Proxycurl &quot;Person Profile&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// Fields FoxAPIs cannot fill come back as null; the reasons are in _resurrect.unfilled.
+const blank = (v) =&gt; (v === undefined || v === null || v === &quot;&quot; ? null : v);
+const TRANSFORMS = {
+  firstName: (p) =&gt; { const t = String(p.full_name || &quot;&quot;).trim().split(/\s+/); return t.length === 2 ? t[0] : null; },
+  lastName: (p) =&gt; { const t = String(p.full_name || &quot;&quot;).trim().split(/\s+/); return t.length === 2 ? t[1] : null; },
+  slugFromLinkedin: (p) =&gt; { const m = /linkedin\.com\/in\/([^\/?#]+)/.exec(p.linkedin_url || &quot;&quot;); return m ? m[1] : null; },
+  titleAtEmployer: (p) =&gt; (p.title &amp;&amp; p.employer ? `${p.title} at ${p.employer}` : null),
+};
+const RULES = [
+  {&quot;old&quot;:&quot;full_name&quot;,&quot;rule&quot;:&quot;copy&quot;,&quot;from&quot;:&quot;full_name&quot;},
+  {&quot;old&quot;:&quot;first_name&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;full_name&quot;,&quot;transform&quot;:&quot;firstName&quot;},
+  {&quot;old&quot;:&quot;last_name&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;full_name&quot;,&quot;transform&quot;:&quot;lastName&quot;},
+  {&quot;old&quot;:&quot;public_identifier&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;linkedin_url&quot;,&quot;transform&quot;:&quot;slugFromLinkedin&quot;},
+  {&quot;old&quot;:&quot;profile_pic_url&quot;,&quot;rule&quot;:&quot;copy&quot;,&quot;from&quot;:&quot;photo_url&quot;},
+  {&quot;old&quot;:&quot;occupation&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;title&quot;,&quot;transform&quot;:&quot;titleAtEmployer&quot;},
+  {&quot;old&quot;:&quot;headline&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;title&quot;,&quot;transform&quot;:&quot;titleAtEmployer&quot;},
+  {&quot;old&quot;:&quot;summary&quot;,&quot;rule&quot;:&quot;copy&quot;,&quot;from&quot;:&quot;summary&quot;},
+  {&quot;old&quot;:&quot;experiences&quot;,&quot;rule&quot;:&quot;passthrough&quot;,&quot;from&quot;:&quot;employment_history&quot;},
+  {&quot;old&quot;:&quot;education&quot;,&quot;rule&quot;:&quot;passthrough&quot;,&quot;from&quot;:&quot;education&quot;},
+  {&quot;old&quot;:&quot;country&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;country_full_name&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;city&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;state&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;follower_count&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return follower counts&quot;},
+  {&quot;old&quot;:&quot;connections&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;people_also_viewed&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a similar-people list&quot;},
+  {&quot;old&quot;:&quot;similarly_named_profiles&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs (same-name people are listed under a different field inside the FoxAPIs profile)&quot;},
+  {&quot;old&quot;:&quot;background_cover_image_url&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;languages&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;industry&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;gender&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;birth_date&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;inferred_salary&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;personal_emails&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs returns email candidates labelled by source, not personal emails; not mapped&quot;},
+  {&quot;old&quot;:&quot;personal_numbers&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs phones are business numbers found with a source address; not mapped&quot;},
+  {&quot;old&quot;:&quot;articles&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;groups&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;extra&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+];
+function toOldShape(p) {
+  const out = {};
+  const derived = [];
+  const unfilled = [];
+  for (const r of RULES) {
+    if (r.rule === &quot;null&quot;) { out[r.old] = null; unfilled.push({ field: r.old, reason: r.reason }); continue; }
+    if (r.rule === &quot;passthrough&quot;) { out[r.old] = Array.isArray(p[r.from]) ? p[r.from] : null; if (out[r.old] === null) unfilled.push({ field: r.old, reason: &quot;FoxAPIs returned no list&quot; }); continue; }
+    const v = r.rule === &quot;derived&quot; ? TRANSFORMS[r.transform](p) : blank(p[r.from]);
+    out[r.old] = v;
+    if (v === null) unfilled.push({ field: r.old, reason: r.rule === &quot;derived&quot; ? &quot;FoxAPIs returned no value to build it from&quot; : &quot;FoxAPIs returned an empty value&quot; });
+    else if (r.rule === &quot;derived&quot;) derived.push(r.old);
+  }
+  out._resurrect = { source: &quot;foxapis&quot;, unfilled, derived };
+  return out;
+}
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+async function waitForJob(jobId, headers) {
+  for (let i = 0; i &lt; 90; i += 1) {
+    const res = await fetch(&quot;https://api.foxapis.com&quot; + &quot;/v1/jobs/&quot; + encodeURIComponent(jobId), { headers });
+    if (!res.ok) throw new Error(&quot;FoxAPIs job poll answered &quot; + res.status);
+    const job = await res.json();
+    if (job.status === &quot;done&quot;) return job;
+    if (job.status === &quot;failed&quot; || job.status === &quot;error&quot;) throw new Error(&quot;FoxAPIs job &quot; + job.status);
+    await new Promise((r) =&gt; setTimeout(r, 2000));
+  }
+  throw new Error(&quot;FoxAPIs job did not finish in time; poll &quot; + jobId + &quot; again later&quot;);
+}
+async function resurrectedPersonProfile({ name, company, domain, url } = {}) {
+  if (!name) throw new Error(&quot;name is required by FoxAPIs: full name of the person (the old call only had a profile address)&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (name) body.name = name;
+  if (company) body.company = company;
+  if (domain) body.domain = domain;
+  if (url) body.linkedin_url = url;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/enrich_person&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const data = await res.json();
+  const p = data &amp;&amp; data.profile;
+  if (!p || typeof p !== &quot;object&quot;) return null;
+  return toOldShape(p);
+}
+
+async function oldCall(url, fallback_to_cache, use_cache, skills, inferred_salary, personal_email, personal_contact_number, twitter_profile_id, facebook_profile_id, github_profile_id, extra) {
+  // RESURRECT: FoxAPIs call (Proxycurl Person Profile). The value is shaped like a fetch or axios response: .ok, .status, .data and await .json() work.
+  const _resurrected_1 = await resurrectedPersonProfile({
+    name: undefined, // TODO: full name of the person (the old call only had a profile address)
+    url: url,
+  });
+  const res = _resurrected_1 !== null ? asResponse(_resurrected_1) : asResponse({ detail: &quot;No match found by FoxAPIs&quot; }, 404);
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Proxycurl &quot;Person Profile&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# Fields FoxAPIs cannot fill come back as None; the reasons are in _resurrect[&quot;unfilled&quot;].
+
+TRANSFORMS = {
+    &quot;firstName&quot;: lambda p: (str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()[0] if len(str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()) == 2 else None),
+    &quot;lastName&quot;: lambda p: (str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()[1] if len(str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()) == 2 else None),
+    &quot;slugFromLinkedin&quot;: lambda p: (lambda m: m.group(1) if m else None)(re.search(r&quot;linkedin\.com/in/([^/?#]+)&quot;, p.get(&quot;linkedin_url&quot;) or &quot;&quot;)),
+    &quot;titleAtEmployer&quot;: lambda p: (f&quot;{p['title']} at {p['employer']}&quot; if p.get(&quot;title&quot;) and p.get(&quot;employer&quot;) else None),
+}
+RULES = [
+    {&quot;old&quot;: &quot;full_name&quot;, &quot;rule&quot;: &quot;copy&quot;, &quot;from&quot;: &quot;full_name&quot;},
+    {&quot;old&quot;: &quot;first_name&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;full_name&quot;, &quot;transform&quot;: &quot;firstName&quot;},
+    {&quot;old&quot;: &quot;last_name&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;full_name&quot;, &quot;transform&quot;: &quot;lastName&quot;},
+    {&quot;old&quot;: &quot;public_identifier&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;linkedin_url&quot;, &quot;transform&quot;: &quot;slugFromLinkedin&quot;},
+    {&quot;old&quot;: &quot;profile_pic_url&quot;, &quot;rule&quot;: &quot;copy&quot;, &quot;from&quot;: &quot;photo_url&quot;},
+    {&quot;old&quot;: &quot;occupation&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;title&quot;, &quot;transform&quot;: &quot;titleAtEmployer&quot;},
+    {&quot;old&quot;: &quot;headline&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;title&quot;, &quot;transform&quot;: &quot;titleAtEmployer&quot;},
+    {&quot;old&quot;: &quot;summary&quot;, &quot;rule&quot;: &quot;copy&quot;, &quot;from&quot;: &quot;summary&quot;},
+    {&quot;old&quot;: &quot;experiences&quot;, &quot;rule&quot;: &quot;passthrough&quot;, &quot;from&quot;: &quot;employment_history&quot;},
+    {&quot;old&quot;: &quot;education&quot;, &quot;rule&quot;: &quot;passthrough&quot;, &quot;from&quot;: &quot;education&quot;},
+    {&quot;old&quot;: &quot;country&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;country_full_name&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;city&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;state&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;follower_count&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return follower counts&quot;},
+    {&quot;old&quot;: &quot;connections&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;people_also_viewed&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a similar-people list&quot;},
+    {&quot;old&quot;: &quot;similarly_named_profiles&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs (same-name people are listed under a different field inside the FoxAPIs profile)&quot;},
+    {&quot;old&quot;: &quot;background_cover_image_url&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;languages&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;industry&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;gender&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;birth_date&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;inferred_salary&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;personal_emails&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs returns email candidates labelled by source, not personal emails; not mapped&quot;},
+    {&quot;old&quot;: &quot;personal_numbers&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs phones are business numbers found with a source address; not mapped&quot;},
+    {&quot;old&quot;: &quot;articles&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;groups&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;extra&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+]
+
+
+def _blank(v):
+    return None if v is None or v == &quot;&quot; else v
+
+
+def to_old_shape(p):
+    out, derived, unfilled = {}, [], []
+    for r in RULES:
+        if r[&quot;rule&quot;] == &quot;null&quot;:
+            out[r[&quot;old&quot;]] = None
+            unfilled.append({&quot;field&quot;: r[&quot;old&quot;], &quot;reason&quot;: r[&quot;reason&quot;]})
+            continue
+        if r[&quot;rule&quot;] == &quot;passthrough&quot;:
+            v = p.get(r[&quot;from&quot;])
+            out[r[&quot;old&quot;]] = v if isinstance(v, list) else None
+            if out[r[&quot;old&quot;]] is None:
+                unfilled.append({&quot;field&quot;: r[&quot;old&quot;], &quot;reason&quot;: &quot;FoxAPIs returned no list&quot;})
+            continue
+        v = TRANSFORMS[r[&quot;transform&quot;]](p) if r[&quot;rule&quot;] == &quot;derived&quot; else _blank(p.get(r[&quot;from&quot;]))
+        out[r[&quot;old&quot;]] = v
+        if v is None:
+            unfilled.append({&quot;field&quot;: r[&quot;old&quot;], &quot;reason&quot;: &quot;FoxAPIs returned no value to build it from&quot; if r[&quot;rule&quot;] == &quot;derived&quot; else &quot;FoxAPIs returned an empty value&quot;})
+        elif r[&quot;rule&quot;] == &quot;derived&quot;:
+            derived.append(r[&quot;old&quot;])
+    out[&quot;_resurrect&quot;] = {&quot;source&quot;: &quot;foxapis&quot;, &quot;unfilled&quot;: unfilled, &quot;derived&quot;: derived}
+    return out
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def resurrected_person_profile(name=None, company=None, domain=None, url=None):
+    if not name:
+        raise ValueError(&quot;name is required by FoxAPIs: full name of the person (the old call only had a profile address)&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if name:
+        body[&quot;name&quot;] = name
+    if company:
+        body[&quot;company&quot;] = company
+    if domain:
+        body[&quot;domain&quot;] = domain
+    if url:
+        body[&quot;linkedin_url&quot;] = url
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/enrich_person&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status &gt;= 400:
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    p = (data or {}).get(&quot;profile&quot;)
+    if not isinstance(p, dict):
+        return None
+    return to_old_shape(p)
+
+def old_call(url, fallback_to_cache, use_cache, skills, inferred_salary, personal_email, personal_contact_number, twitter_profile_id, facebook_profile_id, github_profile_id, extra):
+    _resurrected_1 = resurrected_person_profile(
+        name=None,  # TODO: full name of the person (the old call only had a profile address)
+        url=&quot;{url}&quot;,
+    )
+    response = ResurrectedResponse(_resurrected_1, 200) if _resurrected_1 is not None else ResurrectedResponse({&quot;detail&quot;: &quot;No match found by FoxAPIs&quot;}, 404)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: replaces the Proxycurl &quot;Person Profile&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+curl -X POST https://api.foxapis.com/v1/enrich_person \
+  -H &quot;Authorization: Bearer $FOXAPIS_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;name&quot;:&quot;TODO: full name of the person (the old call only had a profile address)&quot;,&quot;linkedin_url&quot;:&quot;$URL&quot;}'
+</code></pre>
+<h4>Standalone code</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>import { pathToFileURL } from &quot;node:url&quot;;
+
+// RESURRECT: replaces the Proxycurl &quot;Person Profile&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// Fields FoxAPIs cannot fill come back as null; the reasons are in _resurrect.unfilled.
+const blank = (v) =&gt; (v === undefined || v === null || v === &quot;&quot; ? null : v);
+const TRANSFORMS = {
+  firstName: (p) =&gt; { const t = String(p.full_name || &quot;&quot;).trim().split(/\s+/); return t.length === 2 ? t[0] : null; },
+  lastName: (p) =&gt; { const t = String(p.full_name || &quot;&quot;).trim().split(/\s+/); return t.length === 2 ? t[1] : null; },
+  slugFromLinkedin: (p) =&gt; { const m = /linkedin\.com\/in\/([^\/?#]+)/.exec(p.linkedin_url || &quot;&quot;); return m ? m[1] : null; },
+  titleAtEmployer: (p) =&gt; (p.title &amp;&amp; p.employer ? `${p.title} at ${p.employer}` : null),
+};
+const RULES = [
+  {&quot;old&quot;:&quot;full_name&quot;,&quot;rule&quot;:&quot;copy&quot;,&quot;from&quot;:&quot;full_name&quot;},
+  {&quot;old&quot;:&quot;first_name&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;full_name&quot;,&quot;transform&quot;:&quot;firstName&quot;},
+  {&quot;old&quot;:&quot;last_name&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;full_name&quot;,&quot;transform&quot;:&quot;lastName&quot;},
+  {&quot;old&quot;:&quot;public_identifier&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;linkedin_url&quot;,&quot;transform&quot;:&quot;slugFromLinkedin&quot;},
+  {&quot;old&quot;:&quot;profile_pic_url&quot;,&quot;rule&quot;:&quot;copy&quot;,&quot;from&quot;:&quot;photo_url&quot;},
+  {&quot;old&quot;:&quot;occupation&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;title&quot;,&quot;transform&quot;:&quot;titleAtEmployer&quot;},
+  {&quot;old&quot;:&quot;headline&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;title&quot;,&quot;transform&quot;:&quot;titleAtEmployer&quot;},
+  {&quot;old&quot;:&quot;summary&quot;,&quot;rule&quot;:&quot;copy&quot;,&quot;from&quot;:&quot;summary&quot;},
+  {&quot;old&quot;:&quot;experiences&quot;,&quot;rule&quot;:&quot;passthrough&quot;,&quot;from&quot;:&quot;employment_history&quot;},
+  {&quot;old&quot;:&quot;education&quot;,&quot;rule&quot;:&quot;passthrough&quot;,&quot;from&quot;:&quot;education&quot;},
+  {&quot;old&quot;:&quot;country&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;country_full_name&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;city&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;state&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;follower_count&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return follower counts&quot;},
+  {&quot;old&quot;:&quot;connections&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;people_also_viewed&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a similar-people list&quot;},
+  {&quot;old&quot;:&quot;similarly_named_profiles&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs (same-name people are listed under a different field inside the FoxAPIs profile)&quot;},
+  {&quot;old&quot;:&quot;background_cover_image_url&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;languages&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;industry&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;gender&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;birth_date&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;inferred_salary&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;personal_emails&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs returns email candidates labelled by source, not personal emails; not mapped&quot;},
+  {&quot;old&quot;:&quot;personal_numbers&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs phones are business numbers found with a source address; not mapped&quot;},
+  {&quot;old&quot;:&quot;articles&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;groups&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;extra&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+];
+function toOldShape(p) {
+  const out = {};
+  const derived = [];
+  const unfilled = [];
+  for (const r of RULES) {
+    if (r.rule === &quot;null&quot;) { out[r.old] = null; unfilled.push({ field: r.old, reason: r.reason }); continue; }
+    if (r.rule === &quot;passthrough&quot;) { out[r.old] = Array.isArray(p[r.from]) ? p[r.from] : null; if (out[r.old] === null) unfilled.push({ field: r.old, reason: &quot;FoxAPIs returned no list&quot; }); continue; }
+    const v = r.rule === &quot;derived&quot; ? TRANSFORMS[r.transform](p) : blank(p[r.from]);
+    out[r.old] = v;
+    if (v === null) unfilled.push({ field: r.old, reason: r.rule === &quot;derived&quot; ? &quot;FoxAPIs returned no value to build it from&quot; : &quot;FoxAPIs returned an empty value&quot; });
+    else if (r.rule === &quot;derived&quot;) derived.push(r.old);
+  }
+  out._resurrect = { source: &quot;foxapis&quot;, unfilled, derived };
+  return out;
+}
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+export async function resurrectedPersonProfile({ name, company, domain, url } = {}) {
+  if (!name) throw new Error(&quot;name is required by FoxAPIs: full name of the person (the old call only had a profile address)&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (name) body.name = name;
+  if (company) body.company = company;
+  if (domain) body.domain = domain;
+  if (url) body.linkedin_url = url;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/enrich_person&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const data = await res.json();
+  const p = data &amp;&amp; data.profile;
+  if (!p || typeof p !== &quot;object&quot;) return null;
+  return toOldShape(p);
+}
+
+if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const arg = process.argv[2] ? JSON.parse(process.argv[2]) : {};
+  console.log(JSON.stringify(await resurrectedPersonProfile(arg), null, 2));
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Proxycurl &quot;Person Profile&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# Fields FoxAPIs cannot fill come back as None; the reasons are in _resurrect[&quot;unfilled&quot;].
+
+TRANSFORMS = {
+    &quot;firstName&quot;: lambda p: (str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()[0] if len(str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()) == 2 else None),
+    &quot;lastName&quot;: lambda p: (str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()[1] if len(str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()) == 2 else None),
+    &quot;slugFromLinkedin&quot;: lambda p: (lambda m: m.group(1) if m else None)(re.search(r&quot;linkedin\.com/in/([^/?#]+)&quot;, p.get(&quot;linkedin_url&quot;) or &quot;&quot;)),
+    &quot;titleAtEmployer&quot;: lambda p: (f&quot;{p['title']} at {p['employer']}&quot; if p.get(&quot;title&quot;) and p.get(&quot;employer&quot;) else None),
+}
+RULES = [
+    {&quot;old&quot;: &quot;full_name&quot;, &quot;rule&quot;: &quot;copy&quot;, &quot;from&quot;: &quot;full_name&quot;},
+    {&quot;old&quot;: &quot;first_name&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;full_name&quot;, &quot;transform&quot;: &quot;firstName&quot;},
+    {&quot;old&quot;: &quot;last_name&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;full_name&quot;, &quot;transform&quot;: &quot;lastName&quot;},
+    {&quot;old&quot;: &quot;public_identifier&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;linkedin_url&quot;, &quot;transform&quot;: &quot;slugFromLinkedin&quot;},
+    {&quot;old&quot;: &quot;profile_pic_url&quot;, &quot;rule&quot;: &quot;copy&quot;, &quot;from&quot;: &quot;photo_url&quot;},
+    {&quot;old&quot;: &quot;occupation&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;title&quot;, &quot;transform&quot;: &quot;titleAtEmployer&quot;},
+    {&quot;old&quot;: &quot;headline&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;title&quot;, &quot;transform&quot;: &quot;titleAtEmployer&quot;},
+    {&quot;old&quot;: &quot;summary&quot;, &quot;rule&quot;: &quot;copy&quot;, &quot;from&quot;: &quot;summary&quot;},
+    {&quot;old&quot;: &quot;experiences&quot;, &quot;rule&quot;: &quot;passthrough&quot;, &quot;from&quot;: &quot;employment_history&quot;},
+    {&quot;old&quot;: &quot;education&quot;, &quot;rule&quot;: &quot;passthrough&quot;, &quot;from&quot;: &quot;education&quot;},
+    {&quot;old&quot;: &quot;country&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;country_full_name&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;city&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;state&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;follower_count&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return follower counts&quot;},
+    {&quot;old&quot;: &quot;connections&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;people_also_viewed&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a similar-people list&quot;},
+    {&quot;old&quot;: &quot;similarly_named_profiles&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs (same-name people are listed under a different field inside the FoxAPIs profile)&quot;},
+    {&quot;old&quot;: &quot;background_cover_image_url&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;languages&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;industry&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;gender&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;birth_date&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;inferred_salary&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;personal_emails&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs returns email candidates labelled by source, not personal emails; not mapped&quot;},
+    {&quot;old&quot;: &quot;personal_numbers&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs phones are business numbers found with a source address; not mapped&quot;},
+    {&quot;old&quot;: &quot;articles&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;groups&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;extra&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+]
+
+
+def _blank(v):
+    return None if v is None or v == &quot;&quot; else v
+
+
+def to_old_shape(p):
+    out, derived, unfilled = {}, [], []
+    for r in RULES:
+        if r[&quot;rule&quot;] == &quot;null&quot;:
+            out[r[&quot;old&quot;]] = None
+            unfilled.append({&quot;field&quot;: r[&quot;old&quot;], &quot;reason&quot;: r[&quot;reason&quot;]})
+            continue
+        if r[&quot;rule&quot;] == &quot;passthrough&quot;:
+            v = p.get(r[&quot;from&quot;])
+            out[r[&quot;old&quot;]] = v if isinstance(v, list) else None
+            if out[r[&quot;old&quot;]] is None:
+                unfilled.append({&quot;field&quot;: r[&quot;old&quot;], &quot;reason&quot;: &quot;FoxAPIs returned no list&quot;})
+            continue
+        v = TRANSFORMS[r[&quot;transform&quot;]](p) if r[&quot;rule&quot;] == &quot;derived&quot; else _blank(p.get(r[&quot;from&quot;]))
+        out[r[&quot;old&quot;]] = v
+        if v is None:
+            unfilled.append({&quot;field&quot;: r[&quot;old&quot;], &quot;reason&quot;: &quot;FoxAPIs returned no value to build it from&quot; if r[&quot;rule&quot;] == &quot;derived&quot; else &quot;FoxAPIs returned an empty value&quot;})
+        elif r[&quot;rule&quot;] == &quot;derived&quot;:
+            derived.append(r[&quot;old&quot;])
+    out[&quot;_resurrect&quot;] = {&quot;source&quot;: &quot;foxapis&quot;, &quot;unfilled&quot;: unfilled, &quot;derived&quot;: derived}
+    return out
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def resurrected_person_profile(name=None, company=None, domain=None, url=None):
+    if not name:
+        raise ValueError(&quot;name is required by FoxAPIs: full name of the person (the old call only had a profile address)&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if name:
+        body[&quot;name&quot;] = name
+    if company:
+        body[&quot;company&quot;] = company
+    if domain:
+        body[&quot;domain&quot;] = domain
+    if url:
+        body[&quot;linkedin_url&quot;] = url
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/enrich_person&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status &gt;= 400:
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    p = (data or {}).get(&quot;profile&quot;)
+    if not isinstance(p, dict):
+        return None
+    return to_old_shape(p)
+
+if __name__ == &quot;__main__&quot;:
+    import sys
+
+    arg = json.loads(sys.argv[1]) if len(sys.argv) &gt; 1 else {}
+    print(json.dumps(resurrected_person_profile(**arg), indent=2))
+</code></pre>
+<h4>Notes from the rewrite engine</h4>
+<ul>
+<li>Proxycurl Person Profile: FoxAPIs needs name; the old call did not have it, so a TODO placeholder was inserted. full name of the person (the old call only had a profile address).</li>
+</ul>
+</details>
+<details id="ep-work_email">
+<summary>Work Email Lookup: <code>GET /proxycurl/api/linkedin/profile/email</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/profile/email</code></dd>
+<dt>Parameters</dt><dd><code>linkedin_profile_url</code>, <code>callback_url</code></dd>
+</dl>
+<p>from the vendor's public documentation as remembered; the archived copy could not be read, so not re-verified</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall(linkedin_profile_url, callback_url) {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/profile/email?linkedin_profile_url=${linkedin_profile_url}&amp;callback_url=${callback_url}`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call(linkedin_profile_url, callback_url):
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/profile/email?linkedin_profile_url={linkedin_profile_url}&amp;callback_url={callback_url}&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/profile/email?linkedin_profile_url=$LINKEDIN_PROFILE_URL&amp;callback_url=$CALLBACK_URL&quot;
+</code></pre>
+<h3>Revived code</h3>
+<p>Replaces the call with FoxAPIs <code>POST /v1/find_email</code>. credits per call: see https://foxapis.com/pricing (not in the catalog snapshot). The key is read from the environment variable <code>FOXAPIS_KEY</code>.</p>
+<p><a href="https://foxapis.com/docs/#ep-find-email" target="_blank" rel="noopener noreferrer" title="FoxAPIs reference entry for Find email (opens in a new tab)" aria-label="FoxAPIs reference entry for Find email, opens in a new tab">FoxAPIs reference entry for Find email</a></p>
+<h4>Your example call, rewritten in place</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>// RESURRECT: replaces the Proxycurl &quot;Work Email Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/find_email.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// The old response layout is not verified, so the FoxAPIs answer is returned unchanged. A real no-match answer has success, email (null), reason and credits_used. No old-to-new field table is claimed.
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+async function waitForJob(jobId, headers) {
+  for (let i = 0; i &lt; 90; i += 1) {
+    const res = await fetch(&quot;https://api.foxapis.com&quot; + &quot;/v1/jobs/&quot; + encodeURIComponent(jobId), { headers });
+    if (!res.ok) throw new Error(&quot;FoxAPIs job poll answered &quot; + res.status);
+    const job = await res.json();
+    if (job.status === &quot;done&quot;) return job;
+    if (job.status === &quot;failed&quot; || job.status === &quot;error&quot;) throw new Error(&quot;FoxAPIs job &quot; + job.status);
+    await new Promise((r) =&gt; setTimeout(r, 2000));
+  }
+  throw new Error(&quot;FoxAPIs job did not finish in time; poll &quot; + jobId + &quot; again later&quot;);
+}
+async function resurrectedWorkEmail({ website, name } = {}) {
+  if (!website) throw new Error(&quot;website is required by FoxAPIs: company website domain, for example example.com (the old call only had a profile address)&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (website) body.website = website;
+  if (name) body.name = name;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/find_email&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const data = await res.json();
+  return data;
+}
+
+async function oldCall(linkedin_profile_url, callback_url) {
+  // RESURRECT: FoxAPIs call (Proxycurl Work Email Lookup). The value is shaped like a fetch or axios response: .ok, .status, .data and await .json() work.
+  const _resurrected_1 = await resurrectedWorkEmail({
+    website: undefined, // TODO: company website domain, for example example.com (the old call only had a profile address)
+  });
+  const res = _resurrected_1 !== null ? asResponse(_resurrected_1) : asResponse({ detail: &quot;No match found by FoxAPIs&quot; }, 404);
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Proxycurl &quot;Work Email Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/find_email.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# The old response layout is not verified, so the FoxAPIs answer is returned unchanged. A real no-match answer has success, email (null), reason and credits_used. No old-to-new field table is claimed.
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def resurrected_work_email(website=None, name=None):
+    if not website:
+        raise ValueError(&quot;website is required by FoxAPIs: company website domain, for example example.com (the old call only had a profile address)&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if website:
+        body[&quot;website&quot;] = website
+    if name:
+        body[&quot;name&quot;] = name
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/find_email&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status &gt;= 400:
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    return data
+
+def old_call(linkedin_profile_url, callback_url):
+    _resurrected_1 = resurrected_work_email(
+        website=None,  # TODO: company website domain, for example example.com (the old call only had a profile address)
+    )
+    response = ResurrectedResponse(_resurrected_1, 200) if _resurrected_1 is not None else ResurrectedResponse({&quot;detail&quot;: &quot;No match found by FoxAPIs&quot;}, 404)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: replaces the Proxycurl &quot;Work Email Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/find_email.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+curl -X POST https://api.foxapis.com/v1/find_email \
+  -H &quot;Authorization: Bearer $FOXAPIS_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;website&quot;:&quot;TODO: company website domain, for example example.com (the old call only had a profile address)&quot;}'
+</code></pre>
+<h4>Standalone code</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>import { pathToFileURL } from &quot;node:url&quot;;
+
+// RESURRECT: replaces the Proxycurl &quot;Work Email Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/find_email.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// The old response layout is not verified, so the FoxAPIs answer is returned unchanged. A real no-match answer has success, email (null), reason and credits_used. No old-to-new field table is claimed.
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+export async function resurrectedWorkEmail({ website, name } = {}) {
+  if (!website) throw new Error(&quot;website is required by FoxAPIs: company website domain, for example example.com (the old call only had a profile address)&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (website) body.website = website;
+  if (name) body.name = name;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/find_email&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const data = await res.json();
+  return data;
+}
+
+if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const arg = process.argv[2] ? JSON.parse(process.argv[2]) : {};
+  console.log(JSON.stringify(await resurrectedWorkEmail(arg), null, 2));
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Proxycurl &quot;Work Email Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/find_email.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# The old response layout is not verified, so the FoxAPIs answer is returned unchanged. A real no-match answer has success, email (null), reason and credits_used. No old-to-new field table is claimed.
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def resurrected_work_email(website=None, name=None):
+    if not website:
+        raise ValueError(&quot;website is required by FoxAPIs: company website domain, for example example.com (the old call only had a profile address)&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if website:
+        body[&quot;website&quot;] = website
+    if name:
+        body[&quot;name&quot;] = name
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/find_email&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status &gt;= 400:
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    return data
+
+if __name__ == &quot;__main__&quot;:
+    import sys
+
+    arg = json.loads(sys.argv[1]) if len(sys.argv) &gt; 1 else {}
+    print(json.dumps(resurrected_work_email(**arg), indent=2))
+</code></pre>
+<h4>Notes from the rewrite engine</h4>
+<ul>
+<li>Proxycurl Work Email Lookup: The old response layout is not verified, so the FoxAPIs answer is returned unchanged. A real no-match answer has success, email (null), reason and <code>credits_used</code>. No old-to-new field table is claimed.</li>
+<li>Proxycurl Work Email Lookup: FoxAPIs needs website; the old call did not have it, so a TODO placeholder was inserted. company website domain, for example example.com (the old call only had a profile address).</li>
+</ul>
+</details>
+<details id="ep-person_lookup">
+<summary>Person Lookup: <code>GET /proxycurl/api/linkedin/profile/resolve</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/profile/resolve</code></dd>
+<dt>Parameters</dt><dd><code>first_name</code>, <code>last_name</code>, <code>company_domain</code>, <code>location</code>, <code>title</code></dd>
+</dl>
+<p>from the vendor's public documentation as remembered; not re-verified</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall(first_name, last_name, company_domain, location, title) {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/profile/resolve?first_name=${first_name}&amp;last_name=${last_name}&amp;company_domain=${company_domain}&amp;location=${location}&amp;title=${title}`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call(first_name, last_name, company_domain, location, title):
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/profile/resolve?first_name={first_name}&amp;last_name={last_name}&amp;company_domain={company_domain}&amp;location={location}&amp;title={title}&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/profile/resolve?first_name=$FIRST_NAME&amp;last_name=$LAST_NAME&amp;company_domain=$COMPANY_DOMAIN&amp;location=$LOCATION&amp;title=$TITLE&quot;
+</code></pre>
+<h3>Revived code</h3>
+<p>Replaces the call with FoxAPIs <code>POST /v1/enrich_person</code>. 200 credits per call (catalog snapshot, FoxAPIs pricing page, read 2026-11-30). The key is read from the environment variable <code>FOXAPIS_KEY</code>.</p>
+<p><a href="https://foxapis.com/api/research/enrich_person/" target="_blank" rel="noopener noreferrer" title="FoxAPIs page for Enrich person (opens in a new tab)" aria-label="FoxAPIs page for Enrich person, opens in a new tab">FoxAPIs page for Enrich person</a></p>
+<h4>Your example call, rewritten in place</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>// RESURRECT: replaces the Proxycurl &quot;Person Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.linkedin_url when found. FoxAPIs returns a confidence for the match, not the old similarity scores.
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+async function waitForJob(jobId, headers) {
+  for (let i = 0; i &lt; 90; i += 1) {
+    const res = await fetch(&quot;https://api.foxapis.com&quot; + &quot;/v1/jobs/&quot; + encodeURIComponent(jobId), { headers });
+    if (!res.ok) throw new Error(&quot;FoxAPIs job poll answered &quot; + res.status);
+    const job = await res.json();
+    if (job.status === &quot;done&quot;) return job;
+    if (job.status === &quot;failed&quot; || job.status === &quot;error&quot;) throw new Error(&quot;FoxAPIs job &quot; + job.status);
+    await new Promise((r) =&gt; setTimeout(r, 2000));
+  }
+  throw new Error(&quot;FoxAPIs job did not finish in time; poll &quot; + jobId + &quot; again later&quot;);
+}
+async function resurrectedPersonLookup({ name, company_domain, title } = {}) {
+  if (!name) throw new Error(&quot;name is required by FoxAPIs: full name: first_name and last_name joined with a space&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (name) body.name = name;
+  if (company_domain) body.domain = company_domain;
+  if (title) body.title = title;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/enrich_person&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const data = await res.json();
+  return data;
+}
+
+async function oldCall(first_name, last_name, company_domain, location, title) {
+  // RESURRECT: FoxAPIs call (Proxycurl Person Lookup). The value is shaped like a fetch or axios response: .ok, .status, .data and await .json() work.
+  const _resurrected_1 = await resurrectedPersonLookup({
+    name: undefined, // TODO: full name: first_name and last_name joined with a space
+    company_domain: company_domain,
+    title: title,
+  });
+  const res = _resurrected_1 !== null ? asResponse(_resurrected_1) : asResponse({ detail: &quot;No match found by FoxAPIs&quot; }, 404);
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Proxycurl &quot;Person Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.linkedin_url when found. FoxAPIs returns a confidence for the match, not the old similarity scores.
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def resurrected_person_lookup(name=None, company_domain=None, title=None):
+    if not name:
+        raise ValueError(&quot;name is required by FoxAPIs: full name: first_name and last_name joined with a space&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if name:
+        body[&quot;name&quot;] = name
+    if company_domain:
+        body[&quot;domain&quot;] = company_domain
+    if title:
+        body[&quot;title&quot;] = title
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/enrich_person&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status &gt;= 400:
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    return data
+
+def old_call(first_name, last_name, company_domain, location, title):
+    _resurrected_1 = resurrected_person_lookup(
+        name=None,  # TODO: full name: first_name and last_name joined with a space
+        company_domain=&quot;{company_domain}&quot;,
+        title=&quot;{title}&quot;,
+    )
+    response = ResurrectedResponse(_resurrected_1, 200) if _resurrected_1 is not None else ResurrectedResponse({&quot;detail&quot;: &quot;No match found by FoxAPIs&quot;}, 404)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: replaces the Proxycurl &quot;Person Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+curl -X POST https://api.foxapis.com/v1/enrich_person \
+  -H &quot;Authorization: Bearer $FOXAPIS_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;name&quot;:&quot;TODO: full name: first_name and last_name joined with a space&quot;,&quot;domain&quot;:&quot;$COMPANY_DOMAIN&quot;,&quot;title&quot;:&quot;$TITLE&quot;}'
+</code></pre>
+<h4>Standalone code</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>import { pathToFileURL } from &quot;node:url&quot;;
+
+// RESURRECT: replaces the Proxycurl &quot;Person Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.linkedin_url when found. FoxAPIs returns a confidence for the match, not the old similarity scores.
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+export async function resurrectedPersonLookup({ name, company_domain, title } = {}) {
+  if (!name) throw new Error(&quot;name is required by FoxAPIs: full name: first_name and last_name joined with a space&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (name) body.name = name;
+  if (company_domain) body.domain = company_domain;
+  if (title) body.title = title;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/enrich_person&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const data = await res.json();
+  return data;
+}
+
+if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const arg = process.argv[2] ? JSON.parse(process.argv[2]) : {};
+  console.log(JSON.stringify(await resurrectedPersonLookup(arg), null, 2));
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Proxycurl &quot;Person Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.linkedin_url when found. FoxAPIs returns a confidence for the match, not the old similarity scores.
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def resurrected_person_lookup(name=None, company_domain=None, title=None):
+    if not name:
+        raise ValueError(&quot;name is required by FoxAPIs: full name: first_name and last_name joined with a space&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if name:
+        body[&quot;name&quot;] = name
+    if company_domain:
+        body[&quot;domain&quot;] = company_domain
+    if title:
+        body[&quot;title&quot;] = title
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/enrich_person&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status &gt;= 400:
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    return data
+
+if __name__ == &quot;__main__&quot;:
+    import sys
+
+    arg = json.loads(sys.argv[1]) if len(sys.argv) &gt; 1 else {}
+    print(json.dumps(resurrected_person_lookup(**arg), indent=2))
+</code></pre>
+<h4>Notes from the rewrite engine</h4>
+<ul>
+<li>Proxycurl Person Lookup: The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.<code>linkedin_url</code> when found. FoxAPIs returns a confidence for the match, not the old similarity scores.</li>
+<li>Proxycurl Person Lookup: FoxAPIs needs name; the old call did not have it, so a TODO placeholder was inserted. full name: <code>first_name</code> and <code>last_name</code> joined with a space.</li>
+</ul>
+</details>
+<details id="ep-company_profile">
+<summary>Company Profile: <code>GET /proxycurl/api/linkedin/company</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/company</code></dd>
+<dt>Parameters</dt><dd><code>url</code></dd>
+</dl>
+<p>as remembered; not re-verified</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall(url) {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/company?url=${url}`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call(url):
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/company?url={url}&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/company?url=$URL&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>The closest FoxAPIs call (<code>get_company_snapshot</code>) returns a written due-diligence snapshot, not company fields such as size, industry or location. Nothing in it fills the old fields, so no mapping is offered.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall(url) {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/company?url=${url}`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call(url):
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/company?url={url}&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/company?url=$URL&quot;
+</code></pre>
+</details>
+<details id="ep-profile_picture">
+<summary>Person Profile Picture: <code>GET /proxycurl/api/linkedin/person/profile-picture</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/person/profile-picture</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/person/profile-picture`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/person/profile-picture&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/person/profile-picture&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>FoxAPIs has no lookup of a picture by profile address. <code>enrich_person</code> returns a photo field, but it is often empty and needs a name.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/person/profile-picture`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/person/profile-picture&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/person/profile-picture&quot;
+</code></pre>
+</details>
+<details id="ep-reverse_work_email">
+<summary>Reverse Email Lookup: <code>GET /proxycurl/api/linkedin/profile/resolve/email</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/profile/resolve/email</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/profile/resolve/email`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/profile/resolve/email&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/profile/resolve/email&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>FoxAPIs <code>enrich_person</code> needs a name; it does not look people up by email address.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/profile/resolve/email`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/profile/resolve/email&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/profile/resolve/email&quot;
+</code></pre>
+</details>
+<details id="ep-personal_contact">
+<summary>Personal Contact Number: <code>GET /proxycurl/api/contact-api/personal-contact</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/contact-api/personal-contact</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/contact-api/personal-contact`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/contact-api/personal-contact&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/contact-api/personal-contact&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>FoxAPIs phone numbers are business numbers found with a source address, not personal numbers. Not mapped.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/contact-api/personal-contact`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/contact-api/personal-contact&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/contact-api/personal-contact&quot;
+</code></pre>
+</details>
+<details id="ep-personal_email">
+<summary>Personal Email: <code>GET /proxycurl/api/contact-api/personal-email</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/contact-api/personal-email</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/contact-api/personal-email`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/contact-api/personal-email&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/contact-api/personal-email&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>FoxAPIs returns email candidates labelled by how they were found, not personal emails. Not mapped.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/contact-api/personal-email`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/contact-api/personal-email&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/contact-api/personal-email&quot;
+</code></pre>
+</details>
+<details id="ep-disposable_email">
+<summary>Disposable Email Check: <code>GET /proxycurl/api/disposable-email</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/disposable-email</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/disposable-email`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/disposable-email&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/disposable-email&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>No disposable-address check exists in the FoxAPIs catalog.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/disposable-email`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/disposable-email&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/disposable-email&quot;
+</code></pre>
+</details>
+<details id="ep-employee_listing">
+<summary>Employee Listing: <code>GET /proxycurl/api/linkedin/company/employees/</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/company/employees/</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/company/employees/`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/company/employees/&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/company/employees/&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>No employee listing exists in the FoxAPIs catalog.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/company/employees/`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/company/employees/&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/company/employees/&quot;
+</code></pre>
+</details>
+<details id="ep-employee_count">
+<summary>Employee Count: <code>GET /proxycurl/api/linkedin/company/employees/count</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/company/employees/count</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/company/employees/count`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/company/employees/count&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/company/employees/count&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>No employee count exists in the FoxAPIs catalog.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/company/employees/count`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/company/employees/count&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/company/employees/count&quot;
+</code></pre>
+</details>
+<details id="ep-role_lookup">
+<summary>Role Lookup: <code>GET /proxycurl/api/find/company/role/</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/find/company/role/</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/find/company/role/`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/find/company/role/&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/find/company/role/&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>No role lookup exists in the FoxAPIs catalog.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/find/company/role/`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/find/company/role/&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/find/company/role/&quot;
+</code></pre>
+</details>
+<details id="ep-company_lookup">
+<summary>Company Lookup: <code>GET /proxycurl/api/linkedin/company/resolve</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/company/resolve</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/company/resolve`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/company/resolve&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/company/resolve&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>No company lookup by name exists in the FoxAPIs catalog.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/company/resolve`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/company/resolve&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/company/resolve&quot;
+</code></pre>
+</details>
+<details id="ep-job_profile">
+<summary>Job Profile: <code>GET /proxycurl/api/linkedin/job</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/job</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/job`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/job&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/job&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>FoxAPIs job calls read Indeed, Monster and ZipRecruiter posts by address. That is a different call, so it is not mapped.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/job`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/job&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/job&quot;
+</code></pre>
+</details>
+<details id="ep-school_profile">
+<summary>School Profile: <code>GET /proxycurl/api/linkedin/school</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/school</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/school`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/school&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/school&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>No school profile exists in the FoxAPIs catalog.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/school`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/school&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/school&quot;
+</code></pre>
+</details>
+<details id="ep-student_listing">
+<summary>Student Listing: <code>GET /proxycurl/api/linkedin/school/students/</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/linkedin/school/students/</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/school/students/`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/school/students/&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/school/students/&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>No student listing exists in the FoxAPIs catalog.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/linkedin/school/students/`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/linkedin/school/students/&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/linkedin/school/students/&quot;
+</code></pre>
+</details>
+<details id="ep-credit_balance">
+<summary>Credit Balance: <code>GET /proxycurl/api/credit-balance</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>nubela.co</code>; the registry also lists <code>proxycurl.com</code></dd>
+<dt>Path</dt><dd><code>/proxycurl/api/credit-balance</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://nubela.co/proxycurl/api/credit-balance`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/credit-balance&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://nubela.co/proxycurl/api/credit-balance&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>The old balance call has no use now. FoxAPIs has its own account call for its own credits.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://nubela.co/proxycurl/api/credit-balance`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://nubela.co/proxycurl/api/credit-balance&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://nubela.co/proxycurl/api/credit-balance&quot;
+</code></pre>
+</details>
+</section>
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.</p>

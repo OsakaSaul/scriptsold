@@ -23,6 +23,55 @@
 <p class="dead-summary">The vendor's platform update page says posts, comments and reactions were discontinued on 1 July 2026.</p>
 <p><a href="https://docs.reversecontact.com/changes" target="_blank" rel="noopener noreferrer" title="Source notice for Reverse Contact Activities (opens in a new tab)" aria-label="Source notice for Reverse Contact Activities, opens in a new tab">Source notice</a>, read 2026-11-30.</p>
 </section>
+<section aria-labelledby="h-calls">
+<h2 id="h-calls">Old call and revived code</h2>
+<details id="ep-activities" open>
+<summary>Activities: <code>GET /v2/activities</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>reversecontact.com</code></dd>
+<dt>Path</dt><dd><code>/v2/activities</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://reversecontact.com/v2/activities`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://reversecontact.com/v2/activities&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://reversecontact.com/v2/activities&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>No equivalent exists in the FoxAPIs catalog.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://reversecontact.com/v2/activities`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://reversecontact.com/v2/activities&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://reversecontact.com/v2/activities&quot;
+</code></pre>
+</details>
+</section>
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.</p>

@@ -23,6 +23,55 @@
 <p class="dead-summary">Microsoft's lifecycle notice lists the Bing Search and Custom Search APIs as retired on 11 August 2025.</p>
 <p><a href="https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement" target="_blank" rel="noopener noreferrer" title="Source notice for Bing Search APIs (opens in a new tab)" aria-label="Source notice for Bing Search APIs, opens in a new tab">Source notice</a>, read 2026-11-23.</p>
 </section>
+<section aria-labelledby="h-calls">
+<h2 id="h-calls">Old call and revived code</h2>
+<details id="ep-search" open>
+<summary>Web Search: <code>GET /v7.0/search</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>api.bing.microsoft.com</code>; the registry also lists <code>api.cognitive.microsoft.com</code></dd>
+<dt>Path</dt><dd><code>/v7.0/search</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>The registry records no provenance for this path.</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  const res = await fetch(`https://api.bing.microsoft.com/v7.0/search`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    response = requests.get(f&quot;https://api.bing.microsoft.com/v7.0/search&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://api.bing.microsoft.com/v7.0/search&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>There is no web search endpoint in the FoxAPIs catalog. Follow Microsoft's own notice for what replaces it.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall() {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://api.bing.microsoft.com/v7.0/search`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call():
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://api.bing.microsoft.com/v7.0/search&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://api.bing.microsoft.com/v7.0/search&quot;
+</code></pre>
+</details>
+</section>
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.</p>

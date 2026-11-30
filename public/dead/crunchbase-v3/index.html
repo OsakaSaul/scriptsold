@@ -30,6 +30,289 @@
 <p class="dead-summary">Crunchbase's release history says end of support for API v3.1 was 30 October 2020 and end of life 29 January 2021, after which it is no longer accessible. Crunchbase's Basic getting-started page also says the Basic API is no longer offered (no date given).</p>
 <p><a href="https://data.crunchbase.com/docs/api-release-history" target="_blank" rel="noopener noreferrer" title="Source notice for Crunchbase API v3.1 (opens in a new tab)" aria-label="Source notice for Crunchbase API v3.1, opens in a new tab">Source notice</a>, read 2026-11-23.</p>
 </section>
+<section aria-labelledby="h-calls">
+<h2 id="h-calls">Old call and revived code</h2>
+<details id="ep-organizations" open>
+<summary>Organizations (v3.1): <code>GET /v3.1/organizations/{permalink}</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>api.crunchbase.com</code></dd>
+<dt>Path</dt><dd><code>/v3.1/organizations/{permalink}</code></dd>
+<dt>Parameters</dt><dd><code>user_key</code></dd>
+</dl>
+<p>paths as commonly called; the release history names the version, not the paths</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall(permalink, user_key) {
+  const res = await fetch(`https://api.crunchbase.com/v3.1/organizations/${permalink}?user_key=${user_key}`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call(permalink, user_key):
+    response = requests.get(f&quot;https://api.crunchbase.com/v3.1/organizations/{permalink}?user_key={user_key}&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://api.crunchbase.com/v3.1/organizations/$PERMALINK?user_key=$USER_KEY&quot;
+</code></pre>
+<h3>Revived code</h3>
+<p>Replaces the call with FoxAPIs <code>POST /v1/get_company_snapshot</code>. credits per call: see https://foxapis.com/pricing (not in the catalog snapshot). This call is asynchronous: it answers with a job id and the code polls until the job is done. The key is read from the environment variable <code>FOXAPIS_KEY</code>.</p>
+<p><a href="https://foxapis.com/docs/#ep-get-company-snapshot" target="_blank" rel="noopener noreferrer" title="FoxAPIs reference entry for Get company snapshot (opens in a new tab)" aria-label="FoxAPIs reference entry for Get company snapshot, opens in a new tab">FoxAPIs reference entry for Get company snapshot</a></p>
+<h4>Your example call, rewritten in place</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>// RESURRECT: replaces the Crunchbase API v3.1 &quot;Organizations (v3.1)&quot; call (ended 2021-01-29). It now calls FoxAPIs POST /v1/get_company_snapshot.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// PARTIAL. get_company_snapshot answers with a written company snapshot (async: 202, then poll), not Crunchbase fields. It is returned unchanged and no field table is claimed.
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+async function waitForJob(jobId, headers) {
+  for (let i = 0; i &lt; 90; i += 1) {
+    const res = await fetch(&quot;https://api.foxapis.com&quot; + &quot;/v1/jobs/&quot; + encodeURIComponent(jobId), { headers });
+    if (!res.ok) throw new Error(&quot;FoxAPIs job poll answered &quot; + res.status);
+    const job = await res.json();
+    if (job.status === &quot;done&quot;) return job;
+    if (job.status === &quot;failed&quot; || job.status === &quot;error&quot;) throw new Error(&quot;FoxAPIs job &quot; + job.status);
+    await new Promise((r) =&gt; setTimeout(r, 2000));
+  }
+  throw new Error(&quot;FoxAPIs job did not finish in time; poll &quot; + jobId + &quot; again later&quot;);
+}
+async function resurrectedOrganizations({ domain } = {}) {
+  if (!domain) throw new Error(&quot;domain is required by FoxAPIs: company website domain (the old call had only a Crunchbase permalink)&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (domain) body.domain = domain;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/get_company_snapshot&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (res.status !== 202 &amp;&amp; !res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const first = await res.json();
+  const job = res.status === 202 ? await waitForJob(first.job_id, headers) : first;
+  return job.result ?? null;
+}
+
+async function oldCall(permalink, user_key) {
+  // RESURRECT: FoxAPIs call (Crunchbase API v3.1 Organizations (v3.1)). The value is shaped like a fetch or axios response: .ok, .status, .data and await .json() work.
+  const _resurrected_1 = await resurrectedOrganizations({
+    domain: undefined, // TODO: company website domain (the old call had only a Crunchbase permalink)
+  });
+  const res = _resurrected_1 !== null ? asResponse(_resurrected_1) : asResponse({ detail: &quot;No match found by FoxAPIs&quot; }, 404);
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Crunchbase API v3.1 &quot;Organizations (v3.1)&quot; call (ended 2021-01-29). It now calls FoxAPIs POST /v1/get_company_snapshot.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# PARTIAL. get_company_snapshot answers with a written company snapshot (async: 202, then poll), not Crunchbase fields. It is returned unchanged and no field table is claimed.
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def _wait_for_job(job_id, headers):
+    for _ in range(90):
+        status, job = _foxapis(&quot;GET&quot;, &quot;/v1/jobs/&quot; + job_id, headers)
+        if status &gt;= 400:
+            raise RuntimeError(&quot;FoxAPIs job poll answered %s&quot; % status)
+        if job.get(&quot;status&quot;) == &quot;done&quot;:
+            return job
+        if job.get(&quot;status&quot;) in (&quot;failed&quot;, &quot;error&quot;):
+            raise RuntimeError(&quot;FoxAPIs job &quot; + job[&quot;status&quot;])
+        time.sleep(2)
+    raise RuntimeError(&quot;FoxAPIs job did not finish in time; poll &quot; + job_id + &quot; again later&quot;)
+
+
+def resurrected_organizations(domain=None):
+    if not domain:
+        raise ValueError(&quot;domain is required by FoxAPIs: company website domain (the old call had only a Crunchbase permalink)&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if domain:
+        body[&quot;domain&quot;] = domain
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/get_company_snapshot&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status not in (200, 202):
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    job = _wait_for_job(data[&quot;job_id&quot;], headers) if status == 202 else data
+    return job.get(&quot;result&quot;)
+
+def old_call(permalink, user_key):
+    _resurrected_1 = resurrected_organizations(
+        domain=None,  # TODO: company website domain (the old call had only a Crunchbase permalink)
+    )
+    response = ResurrectedResponse(_resurrected_1, 200) if _resurrected_1 is not None else ResurrectedResponse({&quot;detail&quot;: &quot;No match found by FoxAPIs&quot;}, 404)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: replaces the Crunchbase API v3.1 &quot;Organizations (v3.1)&quot; call (ended 2021-01-29). It now calls FoxAPIs POST /v1/get_company_snapshot.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# This call answers 202 with a job_id. Poll GET https://api.foxapis.com/v1/jobs/&lt;job_id&gt; with the same header until status is done.
+curl -X POST https://api.foxapis.com/v1/get_company_snapshot \
+  -H &quot;Authorization: Bearer $FOXAPIS_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;domain&quot;:&quot;TODO: company website domain (the old call had only a Crunchbase permalink)&quot;}'
+</code></pre>
+<h4>Standalone code</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>import { pathToFileURL } from &quot;node:url&quot;;
+
+// RESURRECT: replaces the Crunchbase API v3.1 &quot;Organizations (v3.1)&quot; call (ended 2021-01-29). It now calls FoxAPIs POST /v1/get_company_snapshot.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// PARTIAL. get_company_snapshot answers with a written company snapshot (async: 202, then poll), not Crunchbase fields. It is returned unchanged and no field table is claimed.
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+async function waitForJob(jobId, headers) {
+  for (let i = 0; i &lt; 90; i += 1) {
+    const res = await fetch(&quot;https://api.foxapis.com&quot; + &quot;/v1/jobs/&quot; + encodeURIComponent(jobId), { headers });
+    if (!res.ok) throw new Error(&quot;FoxAPIs job poll answered &quot; + res.status);
+    const job = await res.json();
+    if (job.status === &quot;done&quot;) return job;
+    if (job.status === &quot;failed&quot; || job.status === &quot;error&quot;) throw new Error(&quot;FoxAPIs job &quot; + job.status);
+    await new Promise((r) =&gt; setTimeout(r, 2000));
+  }
+  throw new Error(&quot;FoxAPIs job did not finish in time; poll &quot; + jobId + &quot; again later&quot;);
+}
+export async function resurrectedOrganizations({ domain } = {}) {
+  if (!domain) throw new Error(&quot;domain is required by FoxAPIs: company website domain (the old call had only a Crunchbase permalink)&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (domain) body.domain = domain;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/get_company_snapshot&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (res.status !== 202 &amp;&amp; !res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const first = await res.json();
+  const job = res.status === 202 ? await waitForJob(first.job_id, headers) : first;
+  return job.result ?? null;
+}
+
+if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const arg = process.argv[2] ? JSON.parse(process.argv[2]) : {};
+  console.log(JSON.stringify(await resurrectedOrganizations(arg), null, 2));
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Crunchbase API v3.1 &quot;Organizations (v3.1)&quot; call (ended 2021-01-29). It now calls FoxAPIs POST /v1/get_company_snapshot.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# PARTIAL. get_company_snapshot answers with a written company snapshot (async: 202, then poll), not Crunchbase fields. It is returned unchanged and no field table is claimed.
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def _wait_for_job(job_id, headers):
+    for _ in range(90):
+        status, job = _foxapis(&quot;GET&quot;, &quot;/v1/jobs/&quot; + job_id, headers)
+        if status &gt;= 400:
+            raise RuntimeError(&quot;FoxAPIs job poll answered %s&quot; % status)
+        if job.get(&quot;status&quot;) == &quot;done&quot;:
+            return job
+        if job.get(&quot;status&quot;) in (&quot;failed&quot;, &quot;error&quot;):
+            raise RuntimeError(&quot;FoxAPIs job &quot; + job[&quot;status&quot;])
+        time.sleep(2)
+    raise RuntimeError(&quot;FoxAPIs job did not finish in time; poll &quot; + job_id + &quot; again later&quot;)
+
+
+def resurrected_organizations(domain=None):
+    if not domain:
+        raise ValueError(&quot;domain is required by FoxAPIs: company website domain (the old call had only a Crunchbase permalink)&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if domain:
+        body[&quot;domain&quot;] = domain
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/get_company_snapshot&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status not in (200, 202):
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    job = _wait_for_job(data[&quot;job_id&quot;], headers) if status == 202 else data
+    return job.get(&quot;result&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    import sys
+
+    arg = json.loads(sys.argv[1]) if len(sys.argv) &gt; 1 else {}
+    print(json.dumps(resurrected_organizations(**arg), indent=2))
+</code></pre>
+<h4>Notes from the rewrite engine</h4>
+<ul>
+<li>Crunchbase API v3.1 Organizations (v3.1): PARTIAL. <code>get_company_snapshot</code> answers with a written company snapshot (async: 202, then poll), not Crunchbase fields. It is returned unchanged and no field table is claimed.</li>
+<li>Crunchbase API v3.1 Organizations (v3.1): FoxAPIs needs domain; the old call did not have it, so a TODO placeholder was inserted. company website domain (the old call had only a Crunchbase permalink).</li>
+</ul>
+</details>
+</section>
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.</p>
