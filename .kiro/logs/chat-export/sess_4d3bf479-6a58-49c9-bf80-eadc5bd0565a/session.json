@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataModelVersion": 1,
+  "id": "sess_4d3bf479-6a58-49c9-bf80-eadc5bd0565a",
+  "title": "Read Config, Run Tests, Track Tasks",
+  "agentMode": "vibe",
+  "workspacePaths": [
+    "c:\\Users\\ritekit\\scriptsold"
+  ],
+  "rootPaths": [
+    "c:\\Users\\ritekit\\scriptsold"
+  ],
+  "createdAt": "2026-11-25T02:22:55.780Z",
+  "lastModifiedAt": "2026-11-30T07:10:00.890Z",
+  "modelId": "auto",
+  "autopilot": true,
+  "approveForMe": true,
+  "workflowLaunch": "when-asked",
+  "contextSnapshotModelDisplay": {
+    "modelId": "auto",
+    "display": "Auto (model selected dynamically on the server)"
+  },
+  "semanticReviewEnabled": true,
+  "disableAutoCompaction": false,
+  "ftaEnabled": false,
+  "workflowsEnabled": false,
+  "specPlanEnabled": false,
+  "specWorkflow": "quick",
+  "specSkipClarificationEnabled": true,
+  "memoryConfig": {
+    "mode": "disabled",
+    "reflection": false
+  },
+  "memoryConfigSource": "legacy",
+  "memoryToolProfile": "legacy",
+  "status": "idle",
+  "_meta": {
+    "kiro": {
+      "policyPreset": [
+        "edit-workspace"
+      ],
+      "shellType": "powershell",
+      "settings": {
+        "workflows": {
+          "enabled": false
+        },
+        "goal": {
+          "enabled": false
+        }
+      }
+    }
+  }
+}
