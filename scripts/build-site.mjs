@@ -165,8 +165,9 @@ function examplesPage() {
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#main-content" title="Skip to the worked examples" aria-label="Skip to the worked examples">Skip to the examples</a>
 <header class="top"><h1>Worked examples</h1><p class="lead">Each example is pre-rendered by the same engine that runs on the front page. <a href="index.html" title="Back to the paste box" aria-label="Back to the paste box">Back to the paste box</a>.</p></header>
-<main>
+<main id="main-content">
 ${parts.join('\n')}
 </main>
 <footer>

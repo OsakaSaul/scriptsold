@@ -9,8 +9,9 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#main-content" title="Skip to the worked examples" aria-label="Skip to the worked examples">Skip to the examples</a>
 <header class="top"><h1>Worked examples</h1><p class="lead">Each example is pre-rendered by the same engine that runs on the front page. <a href="index.html" title="Back to the paste box" aria-label="Back to the paste box">Back to the paste box</a>.</p></header>
-<main>
+<main id="main-content">
 <section aria-labelledby="h-01-proxycurl-person-profile"><h2 id="h-01-proxycurl-person-profile">Proxycurl person profile (Python)</h2><p>A script that loads a person profile from a profile address. The service is gone. The engine finds the call, replaces it with a FoxAPIs person-enrichment call that returns the old field names, and says which fields it cannot fill.</p>
 <h3>Input: <code>input.py</code></h3><pre><code>import os
 import requests

@@ -12,6 +12,38 @@
   --stone: #8a8499;
   --warn: #ffd24a;
   --code-bg: #0d0618;
+  --ctl: #8a74c2;
+  --on-purple: #1a0b33;
+  --orange-hover: #ffa04d;
+  color-scheme: dark light;
+}
+
+/* Light theme, chosen by the visitor's system setting. Every pair is checked
+   by tests/a11y.test.js (4.5:1 for text, 3:1 for control borders). */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #faf7ff;
+    --bg2: #f0e9fb;
+    --fg: #1d1230;
+    --muted: #4a3d63;
+    --panel: #ffffff;
+    --line: #c9bce3;
+    --purple: #5a2fb0;
+    --orange: #a64500;
+    --orange-fg: #ffffff;
+    --green: #0b6b22;
+    --stone: #5c566b;
+    --warn: #7a4f00;
+    --code-bg: #f1ebfa;
+    --ctl: #6f5f93;
+    --on-purple: #ffffff;
+    --orange-hover: #8f3b00;
+  }
+  body { background: var(--bg); }
+  .button { box-shadow: 0 0 0 3px rgba(166,69,0,0.2); }
+  .moon { box-shadow: 0 0 40px rgba(166,69,0,0.35); }
+  .hero h1 { text-shadow: none; }
+  .alive-word { text-shadow: none; }
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -44,7 +76,7 @@ header.top h1 { font-size: 2.4rem; letter-spacing: 0.04em; margin: 32px 0 8px; c
   background: var(--orange); color: var(--orange-fg); font-weight: 800; font-size: 1.1rem; text-decoration: none;
   box-shadow: 0 0 0 3px rgba(255,138,31,0.25), 0 8px 24px rgba(255,138,31,0.3);
 }
-.button:hover { background: #ffa04d; }
+.button:hover { background: var(--orange-hover); }
 
 /* tombstone scene, pure CSS */
 .graveyard { position: relative; height: 340px; }
@@ -100,7 +132,7 @@ textarea, select {
   width: 100%;
   background: var(--code-bg);
   color: var(--fg);
-  border: 2px solid var(--line);
+  border: 2px solid var(--ctl);
   border-radius: 8px;
   padding: 10px;
   font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -117,7 +149,7 @@ button {
   cursor: pointer;
 }
 button:hover { filter: brightness(1.1); }
-button.ghost { background: transparent; color: var(--fg); border-color: var(--line); font-weight: 600; }
+button.ghost { background: transparent; color: var(--fg); border-color: var(--ctl); font-weight: 600; }
 button.chip { background: transparent; color: var(--purple); border-color: var(--purple); font-weight: 700; border-radius: 999px; }
 button.chip:hover { background: rgba(185,140,255,0.16); }
 button:focus-visible, a:focus-visible, textarea:focus-visible, select:focus-visible, #result:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
@@ -141,14 +173,14 @@ th { background: var(--code-bg); }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
 .tabs button { min-height: 44px; }
 .tabs button[aria-selected="true"] { background: var(--orange); color: var(--orange-fg); border-color: var(--orange); }
-.tabs button[aria-selected="false"] { background: transparent; color: var(--fg); border-color: var(--line); }
+.tabs button[aria-selected="false"] { background: transparent; color: var(--fg); border-color: var(--ctl); }
 
 /* how it works */
 .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
 .steps li { display: flex; gap: 14px; align-items: flex-start; }
 .steps h3 { margin: 0 0 2px; }
 .steps p { margin: 0; color: var(--muted); }
-.n { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--purple); color: #1a0b33; font-weight: 900; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; }
+.n { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--purple); color: var(--on-purple); font-weight: 900; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; }
 
 /* graveyard list */
 .yard-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
@@ -169,19 +201,34 @@ th { background: var(--code-bg); }
 .card.rise .beam { animation: rise 1.8s ease-out 1; }
 @keyframes rise { 0% { bottom: -100%; opacity: 0.9; } 100% { bottom: 100%; opacity: 0; } }
 
+/* graveyard page list */
+.g-list { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.g-card { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.g-card .nm { font-weight: 800; display: block; margin-bottom: 4px; }
+.g-card .g-summary { font-size: 0.92rem; color: var(--muted); margin: 6px 0 8px; }
+
 footer { color: var(--muted); font-size: 0.92rem; border-top: 1px solid var(--line); margin-top: 32px; padding-top: 16px; }
 .disclaimer { font-weight: 700; }
 .copy { margin: 0 0 8px; min-height: 44px; }
 .notes li { margin: 4px 0; }
 
 @media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; }
+  /* the decorative ground strip is wider than its box; without this the whole page scrolls sideways at 360 px */
+  .hero { grid-template-columns: 1fr; overflow-x: clip; }
   .graveyard { height: 300px; }
 }
 @media (max-width: 480px) {
   body { font-size: 16px; }
   section { padding: 14px; }
   .button { display: block; text-align: center; }
+}
+
+@media (max-width: 360px) {
+  body { padding: 0 10px 40px; }
+  .yard-list { grid-template-columns: 1fr; }
+  .g-list { grid-template-columns: 1fr; }
+  pre { font-size: 12px; }
+  table { font-size: 0.82rem; }
 }
 
 /* reduced motion: no animation at all; the stone shows the resurrected state */
