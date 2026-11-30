@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+import { assertDetected } from './dead-pages.mjs';
 import { esc, rich, loadLinkCheck, linkFlagMap, linkFlagParagraph } from './page-parts.mjs';
 
 // Regenerates src/compat/bundle-data.js from the registry and fixtures.
@@ -51,6 +52,8 @@ export function trimmedCatalog() {
 }
 
 export function buildSite() {
+  const data = loadData();
+  assertDetected(data.registry, data.catalog);
   buildBundleData();
   const eng = join(pub, 'engine');
   mkdirSync(eng, { recursive: true });

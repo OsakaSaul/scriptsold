@@ -58,12 +58,14 @@ Your brief asks for "<API name> shut down: working replacement" on every page. A
 
 | Entry status | Has a mapped endpoint | `<title>` and `<h1>` |
 |---|---|---|
-| ended | yes (4 entries) | `<API name> shut down: working replacement` |
+| ended | yes (3 entries) | `<API name> shut down: working replacement` |
+| ended | yes, and every mapping is marked unverified (1 entry: Alexa) | `<API name> shut down: replacement unverified` |
 | ended | no (11 entries) | `<API name> shut down: no FoxAPIs equivalent` |
 | scheduled | yes (1) / no (1) | `<API name> ending <date>: working replacement` / `<API name> ending <date>: no FoxAPIs equivalent` |
 | moved | yes (2) / no (3) | `<API name> moved: working replacement` / `<API name> moved: no FoxAPIs equivalent` |
 
 2.1 THE SYSTEM SHALL set the page title and heading from this table, with `<API name>` and `<date>` taken from the registry.
+2.1a WHEN every mapped endpoint of an entry carries `mapping.verification` THE SYSTEM SHALL end the title with "replacement unverified" instead of "working replacement", because "working" would contradict the Unverified notice (2.5). Added in A2 for the owner to confirm; reverting it is one line in `titleFor`.
 2.2 THE SYSTEM SHALL use "shut down" only for entries with status `ended`, because the product rule is never to call something shut down unless its own vendor notice says so.
 2.3 WHEN any mapping on the page is Partial THE SYSTEM SHALL show a "Partial replacement" notice before the code, using the registry's own `rawNote` or `oldShapeNote` text, so that "working replacement" is never read as "complete".
 2.4 THE meta description SHALL be the entry's registry `summary`.

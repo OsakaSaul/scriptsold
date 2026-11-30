@@ -16,7 +16,7 @@ Order: Part A (all 22 pages), then Part B (two routes), then Part C (evidence). 
   - Amend requirement 11.1 to list data/compat-routes.json and data/site.json among the allowed sources, plus the `verification` and `dropped` sources, and add requirement 2.5: a mapping that carries `verification` shows its note, source and date before the code (flagged in the commit message).
   - _Requirements: 1.2, 8.1, 10.1, 11.1_
 
-- [ ] A2. Example call, titles, and the engine consistency check
+- [x] A2. Example call, titles, and the engine consistency check
   - In `scripts/dead-pages.mjs`: `exampleCall(api, endpoint, lang)` (the fixed templates of design A1), `titleFor(entry)` (requirement 2 table), `partialNotice(entry)`, `assertDetected(registry, catalog)`.
   - Tests (tests/dead-pages-model.test.js): golden strings for Proxycurl person_profile in the three languages; `titleFor` for all 22 entries against the table (4 ended and mapped, 11 ended and unmapped, 1 + 1 scheduled, 2 + 3 moved) and "shut down" appears only for ended; the 117 template cases (39 endpoints, 3 languages) are each found exactly once as the right entry and endpoint with the right mapped flag; a registry change that breaks detection makes the test, and the build, fail with the entry and endpoint named; a parameter name that is not a valid identifier fails with its name.
   - _Requirements: 2.1, 2.2, 2.3, 4.1, 4.3, 5.4, 13.1_
