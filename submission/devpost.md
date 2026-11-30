@@ -1,6 +1,6 @@
 # Devpost submission draft: Resurrect (scriptsold)
 
-Draft written 2026-11-23, updated 2026-11-25. Not submitted. Fill the form from this file after the checks at the bottom pass. Lines starting [SAUL: are blanks for you to fill; remove them before pasting.
+Draft written 2026-11-23, updated 2026-11-30. Not submitted. Fill the form from this file after the checks at the bottom pass. Lines starting [SAUL: are blanks for you to fill; remove them before pasting.
 
 From the official rules (read 2026-11-25): submissions close December 4, 2026, 2:00 pm Pacific (December 5, 7:00 am Japan time). Kiro credit requests close December 1, 12:00 pm Pacific.
 
@@ -29,7 +29,7 @@ Paste code that calls a dead API. Get it back to life, or an honest tombstone.
 
 ## The story
 
-A script worked for years. Then an API behind it was switched off. (Some APIs only moved, with no published end date, and Resurrect says exactly that.) The code still describes a useful job, but its calls lead nowhere or to an uncertain future. Resurrect brings that code back to life by rewriting a call onto a live FoxAPIs endpoint where one matches. The generated code hands back the old field names, with null and a reason where it cannot fill one. Where nothing matches, it says so. There is no hosted compatibility endpoint today. Plans and pricing: https://foxapis.com
+A script worked for years. Then an API behind it was switched off. (Some APIs only moved, with no published end date, and Resurrect says exactly that.) The code still describes a useful job, but its calls lead nowhere or to an uncertain future. Resurrect brings that code back to life by rewriting a call onto a live FoxAPIs endpoint where one matches. The generated code hands back the old field names, with null and a reason where it cannot fill one. Where nothing matches, it says so. A compatibility route also accepts the old Proxycurl request and returns the old response shape, filled from FoxAPIs data, with the unfilled fields listed. Its sample mode (no key) was checked on the published site; its path that forwards a key to FoxAPIs has only been tested against a fake FoxAPIs. Plans and pricing: https://foxapis.com
 
 ## What it does
 
@@ -37,32 +37,30 @@ A script worked for years. Then an API behind it was switched off. (Some APIs on
 - Resurrect matches the host, path, auth style and SDK imports against a registry of dated shutdown notices. Every entry has a link to the vendor's own notice, and the status words are exact: ended, scheduled (still live, end date announced) or moved (no end date published, never called shut down).
 - If a matching FoxAPIs endpoint exists in the catalog snapshot with status live, it replaces the call in your file (names and surrounding lines kept) and gives standalone JavaScript, Python and curl, a list of what changed, and a field-mapping table. Fields FoxAPIs cannot fill come back as null with the reason. Each mapped result links to the matching FoxAPIs page.
 - If there is no equivalent it says so, leaves your code alone and adds a marker comment. It never invents an endpoint, a parameter or a field.
-- It runs entirely in the browser. Nothing you paste is sent anywhere, and tests check that the engine makes no network request.
+- The paste box runs entirely in the browser. Nothing you paste is sent anywhere, and tests check that the engine makes no network request.
+- A compatibility route (a Pages Function) answers the old Proxycurl person-profile and work-email requests in the old shape. `X-Resurrect-Sample: 1` returns a recorded sample without a key and labels it as a sample; fields FoxAPIs cannot fill come back as null with a reason.
 - Halloween look: a tombstone that goes from rest in peace to resurrected, in CSS only, with a reduced-motion version.
 
 ## How Kiro was used (honest version)
 
-The full table is in submission/kiro-usage.md. Short version:
+The full table, with every commit and what it changed, is in submission/kiro-usage.md. Short version:
 
 - Spec-driven development: .kiro/specs/resurrect has requirements.md (EARS acceptance criteria), design.md (architecture, mapping tables and twelve numbered correctness properties) and tasks.md.
-- Steering: .kiro/steering/product.md (the honesty rules), tech.md and structure.md.
-- Hook: .kiro/hooks/run-tests-on-save.json runs the tests when a source or test file is saved.
-- Property-style tests: tests/properties/ (P1 to P4, P6 to P11) and tests/registry.test.js (P5 and P12). They use a seeded random generator, not the fast-check library.
-- MCP and powers: not used.
+- Steering: .kiro/steering/product.md (the honesty rules), tech.md and structure.md. They were present as workspace rules in the Kiro session; no rule is claimed to have changed an output.
+- Hooks: two files in .kiro/hooks/. run-tests-on-save.json registered at session start but was not seen firing. check-secrets-on-save.json was rejected by Kiro (wrong action type) until it was fixed on 2026-11-30, and then fired once.
+- MCP: .kiro/settings/mcp.json names one server, fetch. Kiro's log shows it connecting on 2026-11-30. It was never called. Powers and custom agents: not used.
+- Property-style tests: tests/properties/ (P1 to P4, P6 to P11) and tests/registry.test.js (P5 and P12). They use a seeded random generator, not the fast-check library. No property test failed during Kiro's tasks.
 
-What Kiro produced and what it did not: the specs, steering and hook were drafted by an AI coding agent as inputs, and the engine in src/, the page and the tests were written by an AI coding agent working from those specs. As of this draft no code was written by Kiro. In tasks.md, tasks 1 to 9 are ticked as built before Kiro was used, and tasks 10 to 20 are open for Kiro. That is why this draft is not ready to submit: the hackathon requires an app built with Kiro. See the checks below.
+What Kiro produced and what it did not: the specs, steering and the first hook were drafted by an AI coding agent as inputs, and the engine in src/, the page and the first tests were written by an AI coding agent working from those specs (tasks 1 to 9 in tasks.md). In a Kiro IDE chat session, tasks 10 to 19 were then done one at a time, each ending in a commit starting "Kiro:", plus a deploy fix and a sample-mode fix. Those commits add the graveyard page, the compat route (sample mode, live path, size and rate limits), the translate module, detection of URLs held in variables, an accessibility pass, a link checker, and the evidence files. Some of that work failed first: the first publish to Cloudflare Pages failed because of code written in tasks 13 and 14, and the sample mode answered 401 without a key until it was fixed. The files under .kiro/logs are run logs, not chat exports. See submission/kiro-usage.md for what was not proven.
 
-### Blanks for what Kiro actually did
+### What Kiro actually did
 
-Fill only with things that happened. Delete any line that did not.
-
-- [SAUL: which Kiro app you used (IDE, CLI, Web, Crew), and how they differed if more than one]
-- [SAUL: spec-driven development: which tasks in tasks.md Kiro implemented, with commit ids, and how that compared with vibe coding]
-- [SAUL: agent hooks: whether the run-tests-on-save hook fired, and what it caught or saved]
-- [SAUL: steering: which steering rule changed what Kiro produced]
-- [SAUL: property-based testing: whether it caught anything while Kiro worked]
-- [SAUL: custom agents, MCP, powers: say which you used, or not used]
-
+- Kiro app: the Kiro IDE (chat session).
+- Spec-driven development: tasks 10 to 19 from tasks.md, one commit each (23a948a, 0cc53ac, a454236, ccdad9b, 49dcce4, af65e53, 66aded5, d2e6165, 790c2b4, 7114934), plus a deploy fix (3a93969), a sample-mode fix (43d0745) and the deploy status lines (5ef985b). [SAUL: how that compared with vibe coding]
+- Agent hooks: the secrets hook fired once, after being fixed; the run-tests-on-save hook was not seen firing.
+- Steering: [SAUL: which steering rule changed what Kiro produced, if you saw one]
+- Property-based testing: no property test failed while Kiro worked.
+- Custom agents, MCP, powers: one MCP server configured and connected, never called. Powers and custom agents not used.
 ## Challenges
 
 - Dating each shutdown from a linked notice, and keeping ended, scheduled and moved apart, so nothing still running is called dead.
@@ -75,14 +73,13 @@ Fill only with things that happened. Delete any line that did not.
 
 Ideas, not built yet:
 
-- A compatibility endpoint that accepts the old request and returns the old response shape.
+- Run the compat route's key-forwarding path once against the real FoxAPIs API with a free key.
+- Find out why the run-tests-on-save hook never ran, and use the MCP server for a real step.
 - More dead APIs in the registry, each with a dated source.
 - In-place replacement for more languages.
-- A re-check of every source link.
-
 ## Built with
 
-JavaScript (no dependencies), HTML, CSS, Node test runner, Cloudflare Pages (static), Kiro specs, steering and hooks.
+JavaScript (no dependencies), HTML, CSS, Node test runner, Cloudflare Pages and one Pages Function, Kiro specs, steering and hooks.
 
 ## Honest limits
 
@@ -90,7 +87,9 @@ JavaScript (no dependencies), HTML, CSS, Node test runner, Cloudflare Pages (sta
 - The person-profile replacement was checked against a recorded real FoxAPIs response, not live, because each call costs credits. The work-email call was run live through the generated JavaScript and Python (no match, nothing charged).
 - Only whole calls that can be located are replaced in place (JavaScript, TypeScript, Python, curl). Other languages get the snippets and a note.
 - Detection reads URLs; a URL assembled from several variables may be missed.
-- There is no compatibility endpoint that accepts the old request and returns the old response from a server. The generated replacement code returns the old field names itself.
+- The compatibility route covers two Proxycurl calls (person profile and work email). Its sample mode was checked on the published site. Its path that forwards a key to FoxAPIs was tested only against a fake FoxAPIs, never the real one, and its timeout path has no test. The generated replacement code also returns the old field names itself.
+- Accessibility: contrast and the 360 px layout were measured; no screen reader or hand keyboard check was done (docs/accessibility.md).
+- All 22 source links answered on 2026-11-30; only the four that had moved were read in full.
 
 ## Names and affiliation
 
@@ -99,6 +98,8 @@ Names of dead APIs are used only to say which service your code calls. Not affil
 ## Testing instructions for judges
 
 No account or key is needed to try the rewrite. Open the working app address (once live), click an example chip or paste code, press Resurrect. To run the replacement code for real, a free FoxAPIs key is at https://foxapis.com/trial; set it as FOXAPIS_KEY.
+
+To see the compatibility route answer without a key: curl -H "X-Resurrect-Sample: 1" "https://scriptsold.pages.dev/compat/proxycurl/api/v2/linkedin?url=https://www.linkedin.com/in/example". The body says `"sample": true`; it is a recorded sample, not live data.
 
 Locally: npm test, then open public/index.html through any static server (npx serve public).
 
