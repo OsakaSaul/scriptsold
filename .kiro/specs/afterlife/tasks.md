@@ -50,7 +50,7 @@ Order: Part A (all 22 pages), then Part B (two routes), then Part C (evidence). 
   - Tests (tests/sitemap.test.js): the URL set equals the built pages; well-formed XML; no `lastmod`; every URL's file exists; robots.txt content; every canonical equals its sitemap URL; every entry is linked from the graveyard.
   - _Requirements: 1.4, 8.1 to 8.4, 11.4, 12.1_
 
-- [ ] A8. Whole-site checks and measurements
+- [x] A8. Whole-site checks and measurements
   - Run the layout harness (scripts/layout-harness.mjs, extended to take `p=dead/proxycurl` and `p=dead/bing-search`) at 360 px in both colour schemes: no page-level sideways scroll; report the page size of the Proxycurl page and the total of public/dead; check the Python batch run time and the full `npm test` time. Fix what the measurements show (for example `overflow-x` on code blocks).
   - Add the dead pages to docs/accessibility.md "checked" list with the method and what was not checked.
   - _Requirements: 12.1, 13.4_
