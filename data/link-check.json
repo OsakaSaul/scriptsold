@@ -1,0 +1,182 @@
+{
+  "about": "Result of scripts/check-links.mjs. A dead link does not change a shutdown claim: the claim rests on the notice as read on read_on.",
+  "checked_on": "2026-11-30",
+  "results": [
+    {
+      "id": "proxycurl",
+      "url": "https://nubela.co/blog/goodbye-proxycurl/",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "clearbit-logo",
+      "url": "https://clearbit.com/changelog",
+      "read_on": "2026-11-30",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "clearbit-enrichment",
+      "url": "https://clearbit.com/",
+      "read_on": "2026-11-22",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "bing-search",
+      "url": "https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "instagram-basic-display",
+      "url": "https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "reversecontact-legacy",
+      "url": "https://docs.reversecontact.com/changes",
+      "read_on": "2026-11-30",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "reversecontact-activities",
+      "url": "https://docs.reversecontact.com/changes",
+      "read_on": "2026-11-30",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "dataforseo-pinterest",
+      "url": "https://dataforseo.com/update/ending-support-pinterest-and-social-media-ap%D1%96",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "lusha-person-v2",
+      "url": "https://docs.lusha.com/tutorials/v3-migration-guide",
+      "read_on": "2026-11-30",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "google-custom-search",
+      "url": "https://developers.google.com/custom-search/v1/overview",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": "https://developers.google.com/custom-search/v1/overview?hl=ar"
+    },
+    {
+      "id": "google-plus-api",
+      "url": "https://developers.google.com/+/api-shutdown",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": "https://developers.google.com/+/api-shutdown?hl=ko"
+    },
+    {
+      "id": "x-v11-search",
+      "url": "https://docs.x.com/changelog",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "x-v11-statuses-filter",
+      "url": "https://docs.x.com/changelog",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "x-v11-legacy-dm",
+      "url": "https://docs.x.com/changelog",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "x-v11-help-configuration",
+      "url": "https://docs.x.com/changelog",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "instagram-legacy-api",
+      "url": "https://developers.facebook.com/blog/post/2020/03/10/final-reminder-Instagram-legacy-api-platform-disabled-mar-31/",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "crunchbase-v3",
+      "url": "https://data.crunchbase.com/docs/api-release-history",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "yahoo-boss",
+      "url": "https://thenextweb.com/news/yahoo-killing-off-products-sidelining-search-access-developers",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "alexa-awis",
+      "url": "https://www.securityweek.com/impact-alexa-ranking-service-shutdown-cybersecurity-industry",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": "https://www.securityweek.com/impact-alexa-ranking-service-shutdown-cybersecurity-industry/"
+    },
+    {
+      "id": "fullcontact-v2-company",
+      "url": "https://docs.fullcontact.com/docs/v2-company-domain-lookup-migration",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "linkedin-open-apis",
+      "url": "https://www.computerworld.com/article/1637984/linkedin-restricts-api-usage.html",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    },
+    {
+      "id": "pinterest-v3-v4",
+      "url": "https://community.pinterest.biz/t/pinterest-api-migration-required-by-june-2023/1374",
+      "read_on": "2026-11-23",
+      "status": "ok",
+      "http": 200,
+      "final_url": null
+    }
+  ]
+}

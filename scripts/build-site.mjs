@@ -71,16 +71,33 @@ export function buildSite() {
   writeFileSync(join(pub, 'graveyard.html'), graveyardPage());
 }
 
-export function graveyardPage() {
+// The result of scripts/check-links.mjs --write, or null if it was never run.
+export function loadLinkCheck() {
+  const p = join(root, 'data', 'link-check.json');
+  return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null;
+}
+
+const LINK_FLAG = {
+  dead: (r) => `the page no longer answers (HTTP ${r.http})`,
+  unreachable: () => 'the page did not answer',
+  redirected: () => 'the address now shows a different page',
+  blocked: () => 'the site refuses automated checks, so the link was not confirmed',
+};
+
+export function graveyardPage(linkCheck = loadLinkCheck()) {
   const { registry } = loadData();
+  // Only entries whose link did not come back clean get a flag. A flag never changes the claim above it.
+  const flags = new Map(((linkCheck && linkCheck.results) || []).filter((r) => LINK_FLAG[r.status]).map((r) => [r.id, r]));
   const cards = registry.apis.map((api) => {
     const statusWord = api.status === 'ended' ? 'ended' : api.status === 'scheduled' ? 'scheduled' : 'moved';
     const dateText = api.date ? ` ${api.date}` : '';
+    const flag = flags.get(api.id);
+    const flagHtml = flag ? `\n<p class="g-flag">Link check ${esc(linkCheck.checked_on)}: ${esc(LINK_FLAG[flag.status](flag))}. The notice was read on ${esc(api.source.read_on)}; what is stated above rests on that reading.</p>` : '';
     return `<li class="g-card">
 <span class="nm">${esc(api.name)}</span>
 <span class="badge ${esc(statusWord)}">${esc(statusWord)}${esc(dateText)}</span>
 <p class="g-summary">${esc(api.summary)}</p>
-<a href="${esc(api.source.url)}" target="_blank" rel="noopener noreferrer" title="Vendor notice for ${esc(api.name)} (opens in a new tab)" aria-label="Vendor notice for ${esc(api.name)}, opens in a new tab">Source notice, read ${esc(api.source.read_on)}</a>
+<a href="${esc(api.source.url)}" target="_blank" rel="noopener noreferrer" title="Vendor notice for ${esc(api.name)} (opens in a new tab)" aria-label="Vendor notice for ${esc(api.name)}, opens in a new tab">Source notice, read ${esc(api.source.read_on)}</a>${flagHtml}
 </li>`;
   });
   return `<!doctype html>

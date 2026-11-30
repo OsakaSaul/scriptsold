@@ -206,6 +206,7 @@ th { background: var(--code-bg); }
 .g-card { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
 .g-card .nm { font-weight: 800; display: block; margin-bottom: 4px; }
 .g-card .g-summary { font-size: 0.92rem; color: var(--muted); margin: 6px 0 8px; }
+.g-card .g-flag { font-size: 0.88rem; color: var(--warn); margin: 8px 0 0; }
 
 footer { color: var(--muted); font-size: 0.92rem; border-top: 1px solid var(--line); margin-top: 32px; padding-top: 16px; }
 .disclaimer { font-weight: 700; }

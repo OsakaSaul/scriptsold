@@ -1,0 +1,30 @@
+﻿Output of: node scripts/check-links.mjs
+Run on 2026-11-30, after the four moved sources were corrected in data/registry.json.
+
+ok          200  proxycurl                    https://nubela.co/blog/goodbye-proxycurl/
+ok          200  clearbit-logo                https://clearbit.com/changelog
+ok          200  clearbit-enrichment          https://clearbit.com/
+ok          200  bing-search                  https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement
+ok          200  instagram-basic-display      https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api
+ok          200  reversecontact-legacy        https://docs.reversecontact.com/changes
+ok          200  reversecontact-activities    https://docs.reversecontact.com/changes
+ok          200  dataforseo-pinterest         https://dataforseo.com/update/ending-support-pinterest-and-social-media-ap%D1%96
+ok          200  lusha-person-v2              https://docs.lusha.com/tutorials/v3-migration-guide
+ok          200  google-custom-search         https://developers.google.com/custom-search/v1/overview
+ok          200  google-plus-api              https://developers.google.com/+/api-shutdown
+                                             -> https://developers.google.com/+/api-shutdown?hl=pt-br
+ok          200  x-v11-search                 https://docs.x.com/changelog
+ok          200  x-v11-statuses-filter        https://docs.x.com/changelog
+ok          200  x-v11-legacy-dm              https://docs.x.com/changelog
+ok          200  x-v11-help-configuration     https://docs.x.com/changelog
+ok          200  instagram-legacy-api         https://developers.facebook.com/blog/post/2020/03/10/final-reminder-Instagram-legacy-api-platform-disabled-mar-31/
+ok          200  crunchbase-v3                https://data.crunchbase.com/docs/api-release-history
+ok          200  yahoo-boss                   https://thenextweb.com/news/yahoo-killing-off-products-sidelining-search-access-developers
+ok          200  alexa-awis                   https://www.securityweek.com/impact-alexa-ranking-service-shutdown-cybersecurity-industry
+                                             -> https://www.securityweek.com/impact-alexa-ranking-service-shutdown-cybersecurity-industry/
+ok          200  fullcontact-v2-company       https://docs.fullcontact.com/docs/v2-company-domain-lookup-migration
+ok          200  linkedin-open-apis           https://www.computerworld.com/article/1637984/linkedin-restricts-api-usage.html
+ok          200  pinterest-v3-v4              https://community.pinterest.biz/t/pinterest-api-migration-required-by-june-2023/1374
+
+22 entries: 22 ok, 0 redirected, 0 blocked, 0 dead, 0 unreachable
+

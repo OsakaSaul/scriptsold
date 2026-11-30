@@ -41,6 +41,8 @@ npm run build
 
 Replacement code needs a FoxAPIs key in the environment variable FOXAPIS_KEY. A free key: https://foxapis.com/trial. Keys are never written into generated code.
 
+`npm run check:links` requests every source link in the registry and saves the result to data/link-check.json. It needs the network, so it is not part of `npm test` or `npm run build`. A dead link is flagged on the graveyard page with the date the notice was read; it does not change what the registry says.
+
 ### Open the page locally
 
 Run npm run build once, then open public/index.html through a static server, for example `npx serve public` and visit the address it prints. Opening the file directly does not work, because the page loads its own data files. The paste box needs nothing else: the rewrite runs in the browser and makes no network request.
