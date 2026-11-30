@@ -242,3 +242,18 @@ footer { color: var(--muted); font-size: 0.92rem; border-top: 1px solid var(--li
   .stone .crack { height: 62%; opacity: 1; }
   * { transition: none !important; }
 }
+
+/* Dead-API pages (/dead/<id>/). Colours come from the variables above only. */
+.dead-notice { background: var(--code-bg); border: 1px solid var(--line); border-left: 6px solid var(--warn); border-radius: 8px; padding: 4px 16px 8px; margin: 16px 0; }
+.dead-unverified { border-left-color: var(--orange); }
+.dead-flag, .dead-warning { color: var(--warn); }
+.dead-label { font-weight: 700; margin: 14px 0 4px; }
+.dead-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+.dead-facts dt { font-weight: 700; }
+.dead-facts dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .dead-facts { grid-template-columns: 1fr; } .dead-facts dd { margin-bottom: 6px; } }
+main details { border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; margin: 12px 0; }
+main summary { cursor: pointer; font-weight: 700; padding: 8px 0; overflow-wrap: anywhere; }
+.dead-fields { margin: 10px 0 16px; }
+.dead-output { margin: 12px 0; }
+.dead-output pre { max-height: 24rem; overflow: auto; }

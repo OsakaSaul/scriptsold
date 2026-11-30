@@ -32,7 +32,7 @@ Order: Part A (all 22 pages), then Part B (two routes), then Part C (evidence). 
   - Tests: provenance text per endpoint (27 of 39 use the fixed sentence); code in the page equals what the engine returns; no key and no FoxAPIs URL on unmapped endpoints; `$FOXAPIS_KEY` used and no key shown; every JavaScript block passes an import check and every Python block compiles (one batched Python process; report the run time).
   - _Requirements: 4.1 to 4.3, 5.1 to 5.5, 13.1_
 
-- [ ] A5. Page renderer, part 3: fields, price, route statement, try-it markup
+- [x] A5. Page renderer, part 3: fields, price, route statement, try-it markup
   - Fields section per mapped endpoint: the `fieldRows` table with null reasons and a counted line, or the `rawNote` with "No field table is claimed." plus any null rows. Credits only through `creditsText` on the snapshot; no typed amounts.
   - A "Compat route" line per mapped endpoint, chosen from data/compat-routes.json: routed with sample, live-only, mapped but no route built, or dropped (the sourced reason from `dropped`). Entries whose routed endpoint has a sample get the try-it section (button with `data-try-route`, the "recorded sample, not live data" text, an `aria-live` output region, a `<noscript>` curl command on the origin from data/site.json); every other entry gets the matching statement (requirement 7.6).
   - Minimal `.dead-*` rules in public/styles.css using only existing colour variables.

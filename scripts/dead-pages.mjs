@@ -5,9 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { resurrect } from '../src/resurrect.js';
 import { statusPhrase } from '../src/emit.js';
+import { fieldRows } from '../src/fieldtable.js';
 import { creditsText } from '../src/registry.js';
 import { loadData } from '../src/node.js';
-import { esc, rich, loadLinkCheck, loadSite, linkFlagMap, linkFlagParagraph } from './page-parts.mjs';
+import { esc, rich, loadLinkCheck, loadSite, loadCompatRoutes, linkFlagMap, linkFlagParagraph } from './page-parts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -205,9 +206,92 @@ ${LANGS.map((l) => block(LANG_LABEL[l], revived[l].code)).join('\n')}`);
   return out.join('\n');
 }
 
+// ---- Fields, compat route statements, try-it box ----
+
+// The compat route for one endpoint, from data/compat-routes.json: 'sample', 'live-only', 'dropped' or 'none'.
+export function routeFor(entry, ep, routes) {
+  const row = routes.routes.find((r) => r.apiId === entry.id && r.endpointId === ep.id);
+  if (row) return { kind: row.sample ? 'sample' : 'live-only', path: `/compat${row.prefix}${ep.oldPath}` };
+  const dropped = routes.dropped.find((d) => d.apiId === entry.id && d.endpointId === ep.id);
+  if (dropped) return { kind: 'dropped', dropped };
+  return { kind: 'none' };
+}
+
+function routeStatement(route) {
+  if (route.kind === 'sample') return `A compat route answers the old request: <code>GET ${esc(route.path)}</code>. With the header <code>X-Resurrect-Sample: 1</code> it answers from a recorded sample and needs no key. Without it, it needs your own FoxAPIs key.`;
+  if (route.kind === 'live-only') return `A compat route exists at <code>${esc(route.path)}</code>. It works only with your own FoxAPIs key and has no recorded sample yet.`;
+  if (route.kind === 'dropped') {
+    const d = route.dropped;
+    return `No compat route: ${rich(d.reason)}. Checked ${esc(d.checked_on)}, <a href="${esc(d.source)}" target="_blank" rel="noopener noreferrer" title="Source for this reason (opens in a new tab)" aria-label="Source for this reason, opens in a new tab">source</a>.`;
+  }
+  return 'Mapped, but no compat route has been built.';
+}
+
+function fieldsBlock(entry, ep, routes) {
+  const m = ep.mapping;
+  const rows = fieldRows(ep);
+  const nulls = rows.filter((r) => r.rule === 'null');
+  const out = [`<h3>${rich(ep.name)}</h3>`];
+  const cell = (r) => (r.rule === 'null' ? `none: ${rich(r.note)}${r.basis ? ` (${rich(r.basis)})` : ''}` : r.basis ? rich(r.basis) : '');
+  const table = (list) => `<table class="dead-fields">
+<caption class="sr">Field table for ${esc(ep.name)}</caption>
+<thead><tr><th scope="col">Old field</th><th scope="col">FoxAPIs field</th><th scope="col">Rule</th><th scope="col">Reason or basis</th></tr></thead>
+<tbody>
+${list.map((r) => `<tr><td><code>${esc(r.old)}</code></td><td>${r.rule === 'null' ? 'none (null)' : `<code>${esc(r.new)}</code>`}</td><td>${esc(r.rule)}</td><td>${cell(r)}</td></tr>`).join('\n')}
+</tbody>
+</table>`;
+  if (m.result.kind === 'old-shape' && rows.length) {
+    out.push(`<p>The old field names come back. ${rows.length - nulls.length} of ${rows.length} fields are filled from FoxAPIs and ${nulls.length} come back null, each with its reason below.</p>`);
+    out.push(table(rows));
+  } else {
+    out.push(`<p>${rich(m.result.rawNote)}</p>`);
+    out.push('<p>No field table is claimed.</p>');
+    if (nulls.length) {
+      out.push(`<p>The registry does list ${nulls.length} old fields that come back null:</p>`);
+      out.push(table(nulls));
+    }
+  }
+  out.push(`<p>Compat route: ${routeStatement(routeFor(entry, ep, routes))}</p>`);
+  return out.join('\n');
+}
+
+// The try-it box, or the statement that replaces it (requirement 7).
+function tryItSection(entry, ctx) {
+  const { routes, origin } = ctx;
+  const sample = entry.endpoints.map((ep) => ({ ep, route: routeFor(entry, ep, routes) })).find((x) => x.route.kind === 'sample');
+  if (sample) {
+    const path = sample.route.path;
+    return `<section aria-labelledby="h-try">
+<h2 id="h-try">Try it</h2>
+<p>The button sends one request to this site's own compat route for <strong>${rich(sample.ep.name)}</strong>. The answer is a recorded sample, not live data. Nothing you type is sent, and no key is needed.</p>
+<p><button type="button" class="button" data-try-route="${esc(path)}" title="Send one sample request (needs JavaScript)" aria-label="Send one sample request to the compat route, needs JavaScript">Send the sample request</button></p>
+<div class="dead-output" aria-live="polite">
+<p class="dead-status" data-try-status></p>
+<pre tabindex="0" data-try-body hidden></pre>
+</div>
+<p>Whatever appears above is a recorded sample, not live data.</p>
+<noscript>
+<p>The button needs JavaScript. The same request from a terminal:</p>
+<pre tabindex="0"><code>curl -H "X-Resurrect-Sample: 1" "${esc(origin + path)}"</code></pre>
+</noscript>
+</section>`;
+  }
+  const items = entry.endpoints.map((ep) => (ep.mapping
+    ? `<li><strong>${rich(ep.name)}</strong>: ${routeStatement(routeFor(entry, ep, routes))}</li>`
+    : `<li><strong>${rich(ep.name)}</strong>: No FoxAPIs equivalent. ${rich(ep.noEquivalentReason)}</li>`));
+  return `<section aria-labelledby="h-try">
+<h2 id="h-try">Try it</h2>
+<p>There is no sample button on this page, because no compat route with a recorded sample exists for it.</p>
+<ul>
+${items.join('\n')}
+</ul>
+</section>`;
+}
+
 export function renderPage(entry, ctx = {}) {
   if (!ctx.registry) Object.assign(ctx, loadData());
   if (!ctx.links) ctx.links = loadFoxLinks();
+  if (!ctx.routes) ctx.routes = loadCompatRoutes();
   const { origin, linkCheck } = ctx;
   const m = pageModel(entry, { origin, linkCheck });
   const name = esc(entry.name);
@@ -241,6 +325,14 @@ ${m.partial.map((i) => `<li><strong>${rich(i.endpoint)}</strong>: ${rich(i.text)
 <h2 id="h-calls">Old call and revived code</h2>
 ${entry.endpoints.map((ep, i) => endpointSection(entry, ep, i === (firstMapped >= 0 ? firstMapped : 0), ctx)).join('\n')}
 </section>`);
+  const mapped = entry.endpoints.filter((e) => e.mapping);
+  if (mapped.length) {
+    parts.push(`<section aria-labelledby="h-fields">
+<h2 id="h-fields">Fields that come back, and fields that do not</h2>
+${mapped.map((ep) => fieldsBlock(entry, ep, ctx.routes)).join('\n')}
+</section>`);
+  }
+  parts.push(tryItSection(entry, ctx));
   return `<!doctype html>
 <html lang="en">
 <head>

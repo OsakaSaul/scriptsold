@@ -1680,6 +1680,69 @@ curl -X GET &quot;https://nubela.co/proxycurl/api/credit-balance&quot;
 </code></pre>
 </details>
 </section>
+<section aria-labelledby="h-fields">
+<h2 id="h-fields">Fields that come back, and fields that do not</h2>
+<h3>Person Profile</h3>
+<p>The old field names come back. 10 of 29 fields are filled from FoxAPIs and 19 come back null, each with its reason below.</p>
+<table class="dead-fields">
+<caption class="sr">Field table for Person Profile</caption>
+<thead><tr><th scope="col">Old field</th><th scope="col">FoxAPIs field</th><th scope="col">Rule</th><th scope="col">Reason or basis</th></tr></thead>
+<tbody>
+<tr><td><code>full_name</code></td><td><code>profile.full_name</code></td><td>copy</td><td>real sample 2026-11-22</td></tr>
+<tr><td><code>first_name</code></td><td><code>derived from profile.full_name</code></td><td>derived</td><td>derived: first token, only when the name has exactly two words</td></tr>
+<tr><td><code>last_name</code></td><td><code>derived from profile.full_name</code></td><td>derived</td><td>derived: second token, only when the name has exactly two words</td></tr>
+<tr><td><code>public_identifier</code></td><td><code>derived from profile.linkedin_url</code></td><td>derived</td><td>derived: last path part of the profile address</td></tr>
+<tr><td><code>profile_pic_url</code></td><td><code>profile.photo_url</code></td><td>copy</td><td>real sample 2026-11-22 (field present, empty in the sample)</td></tr>
+<tr><td><code>occupation</code></td><td><code>derived from profile.title + profile.employer</code></td><td>derived</td><td>derived: title at employer, only when both are non-empty</td></tr>
+<tr><td><code>headline</code></td><td><code>derived from profile.title + profile.employer</code></td><td>derived</td><td>derived: title at employer, only when both are non-empty</td></tr>
+<tr><td><code>summary</code></td><td><code>profile.summary</code></td><td>copy</td><td>real sample 2026-11-22 (a one-line text; style differs from the old summary)</td></tr>
+<tr><td><code>experiences</code></td><td><code>profile.employment_history</code></td><td>passthrough</td><td>field present in sample (empty list); items are returned as FoxAPIs items, NOT reshaped to the old item layout</td></tr>
+<tr><td><code>education</code></td><td><code>profile.education</code></td><td>passthrough</td><td>field present in sample (empty list); items are returned as FoxAPIs items, NOT reshaped to the old item layout</td></tr>
+<tr><td><code>country</code></td><td>none (null)</td><td>null</td><td>none: FoxAPIs does not return a location (alternatives page, 2026-11-22)</td></tr>
+<tr><td><code>country_full_name</code></td><td>none (null)</td><td>null</td><td>none: FoxAPIs does not return a location (alternatives page, 2026-11-22)</td></tr>
+<tr><td><code>city</code></td><td>none (null)</td><td>null</td><td>none: FoxAPIs does not return a location (alternatives page, 2026-11-22)</td></tr>
+<tr><td><code>state</code></td><td>none (null)</td><td>null</td><td>none: FoxAPIs does not return a location (alternatives page, 2026-11-22)</td></tr>
+<tr><td><code>follower_count</code></td><td>none (null)</td><td>null</td><td>none: FoxAPIs does not return follower counts (alternatives page, 2026-11-22)</td></tr>
+<tr><td><code>connections</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (no field in the sample)</td></tr>
+<tr><td><code>people_also_viewed</code></td><td>none (null)</td><td>null</td><td>none: FoxAPIs does not return a similar-people list (alternatives page, 2026-11-22)</td></tr>
+<tr><td><code>similarly_named_profiles</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (same-name people are listed under a different field inside the FoxAPIs profile) (no matching field in the sample)</td></tr>
+<tr><td><code>background_cover_image_url</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (no field in the sample)</td></tr>
+<tr><td><code>languages</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (no field in the sample)</td></tr>
+<tr><td><code>industry</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (no field in the sample)</td></tr>
+<tr><td><code>gender</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (no field in the sample)</td></tr>
+<tr><td><code>birth_date</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (no field in the sample)</td></tr>
+<tr><td><code>inferred_salary</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (no field in the sample)</td></tr>
+<tr><td><code>personal_emails</code></td><td>none (null)</td><td>null</td><td>none: FoxAPIs returns email candidates labelled by source, not personal emails; not mapped (alternatives page, 2026-11-22)</td></tr>
+<tr><td><code>personal_numbers</code></td><td>none (null)</td><td>null</td><td>none: FoxAPIs phones are business numbers found with a source address; not mapped (sample 2026-11-22)</td></tr>
+<tr><td><code>articles</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (no field in the sample)</td></tr>
+<tr><td><code>groups</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (no field in the sample)</td></tr>
+<tr><td><code>extra</code></td><td>none (null)</td><td>null</td><td>none: no equivalent in FoxAPIs (no field in the sample)</td></tr>
+</tbody>
+</table>
+<p>Compat route: A compat route answers the old request: <code>GET /compat/proxycurl/api/v2/linkedin</code>. With the header <code>X-Resurrect-Sample: 1</code> it answers from a recorded sample and needs no key. Without it, it needs your own FoxAPIs key.</p>
+<h3>Work Email Lookup</h3>
+<p>The old response layout is not verified, so the FoxAPIs answer is returned unchanged. A real no-match answer has success, email (null), reason and <code>credits_used</code>. No old-to-new field table is claimed.</p>
+<p>No field table is claimed.</p>
+<p>Compat route: A compat route answers the old request: <code>GET /compat/proxycurl/api/linkedin/profile/email</code>. With the header <code>X-Resurrect-Sample: 1</code> it answers from a recorded sample and needs no key. Without it, it needs your own FoxAPIs key.</p>
+<h3>Person Lookup</h3>
+<p>The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.<code>linkedin_url</code> when found. FoxAPIs returns a confidence for the match, not the old similarity scores.</p>
+<p>No field table is claimed.</p>
+<p>Compat route: Mapped, but no compat route has been built.</p>
+</section>
+<section aria-labelledby="h-try">
+<h2 id="h-try">Try it</h2>
+<p>The button sends one request to this site's own compat route for <strong>Person Profile</strong>. The answer is a recorded sample, not live data. Nothing you type is sent, and no key is needed.</p>
+<p><button type="button" class="button" data-try-route="/compat/proxycurl/api/v2/linkedin" title="Send one sample request (needs JavaScript)" aria-label="Send one sample request to the compat route, needs JavaScript">Send the sample request</button></p>
+<div class="dead-output" aria-live="polite">
+<p class="dead-status" data-try-status></p>
+<pre tabindex="0" data-try-body hidden></pre>
+</div>
+<p>Whatever appears above is a recorded sample, not live data.</p>
+<noscript>
+<p>The button needs JavaScript. The same request from a terminal:</p>
+<pre tabindex="0"><code>curl -H "X-Resurrect-Sample: 1" "https://scriptsold.com/compat/proxycurl/api/v2/linkedin"</code></pre>
+</noscript>
+</section>
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.</p>
