@@ -11,7 +11,7 @@ Resurrect (scriptsold)
 ## Status of the working app
 
 <!-- deploy-status:start -->
-Status: not deployed yet. Run scripts/deploy-preview.ps1 after the one-time Cloudflare login. Nothing in this file may say the site is live until that script has fetched the address and flipped this line.
+Status: LIVE. https://scriptsold.pages.dev returned HTTP 200 with the engine script tag at 2026-11-30 03:59 UTC (checked by scripts/deploy-preview.ps1).
 <!-- deploy-status:end -->
 
 Working app address, to be entered in the form only after the status line above says LIVE: https://scriptsold.pages.dev (after the deploy step).

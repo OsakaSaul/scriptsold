@@ -9,7 +9,7 @@ Kiroween 2026, category Resurrection. License: MIT. Not affiliated with, endorse
 https://scriptsold.pages.dev (after the deploy step). The scriptsold.com domain is not attached and DNS is not touched.
 
 <!-- deploy-status:start -->
-Status: not deployed yet. Run scripts/deploy-preview.ps1 after the one-time Cloudflare login (see Deploy below).
+Status: LIVE. https://scriptsold.pages.dev returned HTTP 200 with the engine script tag at 2026-11-30 03:59 UTC (checked by scripts/deploy-preview.ps1).
 <!-- deploy-status:end -->
 
 ## What it does
