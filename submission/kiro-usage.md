@@ -124,7 +124,7 @@ Task ids are from the first plan in design.md, not from tasks.md. "Built" means 
 | 8.7 | Copy lint, axe test | tests/site.test.js, tests/landing.test.js, tests/a11y.test.js | same | Copy lint built; contrast is computed by tests/a11y.test.js; no axe test |
 | 9.1, 9.2 | Headers, no logging | public/index.html (content security policy meta tag), functions/compat/[[path]].js | tests/landing.test.js, tests/compat.test.js | Partly: the policy is a meta tag; the compat route sets Cache-Control: no-store and writes no log lines |
 | 10.1 | Deploy preview and smoke test | scripts/deploy-preview.ps1 | tests/submission.test.js | Done with npm run deploy on 2026-11-30. The first publish failed (see 3a93969); after the fix the script's own curl check passed. |
-| 10.2 | Attach scriptsold.com | none | none | Not done, on purpose |
+| 10.2 | Attach scriptsold.com | none | none | Attached by the owner on 2026-11-30 (Cloudflare showed it as being set up). The agent did not attach it and did not touch DNS. |
 | 10.3 | Re-check every source link | scripts/check-links.mjs, data/link-check.json | tests/check-links.test.js | Built (task 19). 22 of 22 links answered on 2026-11-30 after four moved sources were corrected. |
 | 11.1, 11.2 | Kiro usage write-up; .kiro tracked | submission/kiro-usage.md | tests/site.test.js, tests/submission.test.js | This file; .kiro is tracked |
 | 12.1 | Reverse Contact rewrite mapping | data/registry.json | tests/detect.test.js | Entries exist, reported as no equivalent, not mapped |
