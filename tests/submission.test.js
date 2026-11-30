@@ -55,7 +55,12 @@ test('no doc claims the site is live outside its status block', () => {
     assert.ok(!/\b(is live|now live|goes live|live at|live now|deployed to|deployed at)\b/i.test(text), `${f} claims the site is live`);
   }
   assert.ok(read('README.md').includes('https://scriptsold.pages.dev (after the deploy step)'));
-  assert.ok(read('submission', 'devpost.md').includes('https://scriptsold.pages.dev (after the deploy step)'));
+  // The app address in the submission is the custom domain. pages.dev appears only in the status block the
+  // deploy script writes (it checks that address) and in the sentence that explains it.
+  const devpost = read('submission', 'devpost.md');
+  assert.ok(devpost.includes('Working app address for the form: https://scriptsold.com.'));
+  const outside = devpost.replace(STATUS_RE, '').split('\n').filter((l) => /pages\.dev/.test(l));
+  assert.deepEqual(outside, [], `devpost.md names pages.dev outside the status block: ${outside.join(' | ')}`);
   // the public page never states a live address either
   assert.ok(!/pages\.dev/.test(read('public', 'index.html')));
 });
@@ -80,9 +85,12 @@ test('every commit id the submission docs cite exists and starts with "Kiro:"', 
   const fromTable = [...usage.matchAll(/^\| ([0-9a-f]{7}) \|/gm)].map((m) => m[1]);
   const line = devpost.split('\n').find((l) => l.includes('Spec-driven development: tasks 10 to 19')) || '';
   const fromDevpost = [...line.matchAll(/\b([0-9a-f]{7})\b/g)].map((m) => m[1]);
-  assert.ok(fromTable.length >= 13, `only ${fromTable.length} commit rows in the kiro-usage table`);
+  const afterlifeLine = devpost.split('\n').find((l) => l.startsWith('- Afterlife spec: requirements, design and tasks')) || '';
+  const fromAfterlife = [...afterlifeLine.matchAll(/\b([0-9a-f]{7})\b/g)].map((m) => m[1]);
+  assert.equal(fromAfterlife.length, 16, `the devpost afterlife line cites ${fromAfterlife.length} commits, expected 16`);
+  assert.ok(fromTable.length >= 13 + 16, `only ${fromTable.length} commit rows in the kiro-usage tables`);
   assert.ok(fromDevpost.length >= 10, `only ${fromDevpost.length} commit ids in the devpost line`);
-  for (const h of new Set([...fromTable, ...fromDevpost])) {
+  for (const h of new Set([...fromTable, ...fromDevpost, ...fromAfterlife])) {
     const r = spawnSync('git', ['log', '-1', '--format=%s', h], { cwd: root, encoding: 'utf8' });
     assert.equal(r.status, 0, `${h} is not a commit in this repository`);
     assert.ok(r.stdout.startsWith('Kiro:'), `${h} does not start with "Kiro:": ${r.stdout.trim()}`);

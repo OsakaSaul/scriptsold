@@ -14,7 +14,7 @@ Resurrect (scriptsold)
 Status: LIVE. https://scriptsold.pages.dev returned HTTP 200 with the engine script tag at 2026-11-30 06:24 UTC (checked by scripts/deploy-preview.ps1).
 <!-- deploy-status:end -->
 
-Working app address, to be entered in the form only after the status line above says LIVE: https://scriptsold.pages.dev (after the deploy step).
+Working app address for the form: https://scriptsold.com. The status line above is written by the deploy script, which checks the Cloudflare Pages address of the same deployment; scriptsold.com was checked separately after each deploy (.kiro/logs/afterlife-a9-live-check.md).
 Source repository (public, MIT licence, .kiro folder at the root and not ignored): https://github.com/OsakaSaul/scriptsold
 
 ## Category
@@ -47,6 +47,7 @@ A script worked for years. Then an API behind it was switched off. (Some APIs on
 The full table, with every commit and what it changed, is in submission/kiro-usage.md. Short version:
 
 - Spec-driven development: .kiro/specs/resurrect has requirements.md (EARS acceptance criteria), design.md (architecture, mapping tables and twelve numbered correctness properties) and tasks.md.
+- A second spec, .kiro/specs/afterlife (requirements, design, tasks), was created by Kiro in spec mode, with the owner's approval between stages (the owner's account; git shows the three stage commits 0f65961, d6b9b37 and 71b6b4a in that order). Kiro then built Part A, the 22 dead-API pages, from its tasks. Part B, two more compat routes, was cut by the owner.
 - Steering: .kiro/steering/product.md (the honesty rules), tech.md and structure.md. They were present as workspace rules in the Kiro session; no rule is claimed to have changed an output.
 - Hooks: two files in .kiro/hooks/. Both had a defect until 2026-11-30: check-secrets-on-save.json used an action type Kiro rejects, and run-tests-on-save.json had a pattern that could never match a Windows path. After the fixes both were seen running: the secrets hook delivered its instruction after six saves, and the test hook ran `npm test` on a matching save (the example files were rewritten 4.8 seconds after the save, and not after a save of a file that does not match).
 - MCP: .kiro/settings/mcp.json names one server, fetch. Kiro's log shows it connecting on 2026-11-30. It was never called during tasks 10 to 19; in the evidence update it was called five times (arguments and results in .kiro/logs/mcp-fetch-run.md): four checks that the registry sources moved in task 19 still say what the registry claims, and one read of a FoxAPIs documentation page. Powers and custom agents: not used.
@@ -58,6 +59,7 @@ What Kiro produced and what it did not: the specs, steering and the first hook w
 
 - Kiro app: the Kiro IDE (chat session).
 - Spec-driven development: tasks 10 to 19 from tasks.md, one commit each (23a948a, 0cc53ac, a454236, ccdad9b, 49dcce4, af65e53, 66aded5, d2e6165, 790c2b4, 7114934), plus a deploy fix (3a93969), a sample-mode fix (43d0745) and the deploy status lines (5ef985b). [SAUL: how that compared with vibe coding]
+- Afterlife spec: requirements, design and tasks (0f65961, d6b9b37, 71b6b4a), then tasks A1 to A9 (6b22e50, a5a713c, db9bf34, b77366f, 1d9e26d, 62a5a7f, 6ee65ca, 07a21e6, 3aa035b), a copy fix (fe791ff), the 404 page, copy fixes and sign-up links (be05edc), and two deploy status commits (2ef54c9, fae6771). Every one starts with "Kiro:". Table and details: submission/kiro-usage.md, "The afterlife spec".
 - Agent hooks: both hooks were broken until 2026-11-30 and both were seen running after the fixes (details in submission/kiro-usage.md). What they caught: [SAUL: anything you saw a hook catch or save you; the agent saw no failure reported].
 - Steering: [SAUL: which steering rule changed what Kiro produced, if you saw one]
 - Property-based testing: no property test failed while Kiro worked.
@@ -88,6 +90,8 @@ JavaScript (no dependencies), HTML, CSS, Node test runner, Cloudflare Pages and 
 - The person-profile replacement was checked against a recorded real FoxAPIs response, not live, because each call costs credits. The work-email call was run live through the generated JavaScript and Python (no match, nothing charged).
 - Only whole calls that can be located are replaced in place (JavaScript, TypeScript, Python, curl). Other languages get the snippets and a note.
 - Detection reads URLs; a URL assembled from several variables may be missed.
+- No compat route for Crunchbase or FullContact: that part of the plan (Part B of the afterlife spec) was cut by the owner. Their FoxAPIs replacement answers asynchronously with a written snapshot, not the old fields; the pages say so.
+- The revived code on the 22 dead-API pages is the engine's output, checked by tests and syntax checks; it was not run against the real FoxAPIs API.
 - The compatibility route covers two Proxycurl calls (person profile and work email). Its sample mode was checked on the published site. Its path that forwards a key to FoxAPIs was tested only against a fake FoxAPIs, never the real one, and its timeout path has no test. The generated replacement code also returns the old field names itself.
 - Accessibility: contrast and the 360 px layout were measured; no screen reader or hand keyboard check was done (docs/accessibility.md).
 - All 22 source links answered on 2026-11-30; only the four that had moved were read in full.
@@ -99,11 +103,11 @@ Names of dead APIs are used only to say which service your code calls. Not affil
 
 ## Testing instructions for judges
 
-No account or key is needed to try the rewrite. Open the working app address (once live), click an example chip or paste code, press Resurrect. To run the replacement code for real, a free FoxAPIs key is at https://foxapis.com/trial; set it as FOXAPIS_KEY.
+No account or key is needed to try the rewrite. Open https://scriptsold.com, click an example chip or paste code, press Resurrect. To run the replacement code for real, a free FoxAPIs key is at https://foxapis.com/trial; set it as FOXAPIS_KEY.
 
-To see the compatibility route answer without a key: curl -H "X-Resurrect-Sample: 1" "https://scriptsold.pages.dev/compat/proxycurl/api/v2/linkedin?url=https://www.linkedin.com/in/example". The body says `"sample": true`; it is a recorded sample, not live data.
+To see the compatibility route answer without a key: curl -H "X-Resurrect-Sample: 1" "https://scriptsold.com/compat/proxycurl/api/v2/linkedin?url=https://www.linkedin.com/in/example". The body says `"sample": true`; it is a recorded sample, not live data.
 
-A dead-API page with a working sample button: https://scriptsold.com/dead/proxycurl/ (the same page is on https://scriptsold.pages.dev/dead/proxycurl/). The full list is on the graveyard page.
+A dead-API page with a working sample button: https://scriptsold.com/dead/proxycurl/. The full list is on https://scriptsold.com/graveyard.
 Locally: npm test, then open public/index.html through any static server (npx serve public).
 
 ## Checks before submitting
@@ -112,7 +116,7 @@ Locally: npm test, then open public/index.html through any static server (npx se
 - [ ] Kiro has really implemented work from tasks.md, and submission/kiro-usage.md and the section above were updated to say exactly what
 - [ ] Demo video is under 3 minutes, public on YouTube, no unlicensed music (script: submission/demo-script.md)
 - [ ] Third-party names in the video: the rules forbid third-party trademarks without permission. The script speaks none, and the names the app and code show on screen are to be covered as listed under Covers in submission/demo-script.md. Step through the finished video and check that none is readable
-- [ ] A working application address is in the form (the rules require a functional application URL)
+- [ ] The working application address in the form is https://scriptsold.com (the rules require a functional application URL)
 - [ ] New-project rule: the first commit here is dated 2026-11-23, inside the submission period that began October 30; disclose any earlier code brought in
 - [ ] Repository is public on GitHub with the MIT licence visible and .kiro at the root (git check-ignore -v .kiro prints nothing)
 - [ ] Every statement in this file still matches the repository

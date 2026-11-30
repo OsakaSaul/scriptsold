@@ -61,40 +61,42 @@ Order: Part A (all 22 pages), then Part B (two routes), then Part C (evidence). 
   - _Requirements: 1.1, 7.1, 8.1, 12.2_
 
 ## Part B: two live-only pass-through routes (Crunchbase v3, FullContact v2 company)
+**Cut on 2026-11-30 by the owner. B1 to B6 will not be done.** The owner's reason, as given: "the replacement endpoint is an asynchronous full report (about 5 minutes, HTML), so an old-shape route cannot be honest; the pages state this".
+What the repository's own sources say, recorded so the reason is not read as more than it is: https://foxapis.com/openapi.json (v1.5.0, read 2026-11-30) describes POST /v1/get_company_snapshot as "the short company snapshot" and "Async: 202 + poll GET /v1/jobs/{job_id}". It gives no duration and no HTML field for that endpoint; "about 8 minutes" and `report_html` appear there only for other endpoints. The Crunchbase and FullContact pages state the asynchronous part (the registry note: "a written company snapshot (async: 202, then poll), not ... fields") and say "Mapped, but no compat route has been built." They do not state a duration or HTML.
 
-- [ ] B1. One handler, many routes, with Proxycurl unchanged (DD8)
+- [ ] B1. CUT (2026-11-30, see above). One handler, many routes, with Proxycurl unchanged (DD8)
   - Add `src/compat/routes.js` (descriptors built from data/compat-routes.json and the registry; patterns derived from `/compat` + prefix + `oldPath`, Proxycurl keeping its two lenient patterns) and `src/compat/handler.js` (`createHandler({ fetch, limiter, routes, timeoutMs })`, one shared limiter, the check order of design B1). `functions/compat/[[path]].js` becomes thin wiring. Extend the `bundle-data.js` generator to include the route table, the API entries the routes need and the fixtures. Delete src/compat/fixtures.js.
   - Gate: **tests/compat.test.js must pass unchanged** (`git diff tests/compat.test.js` empty). If it cannot, revert the refactor and say so; B3 and B4 are then added in the old style.
   - Tests (tests/functions-imports.test.js): nothing under functions/ or src/compat/ imports from `node:` or from src/node.js.
   - _Requirements: 10.1, 10.8, 10.9, 13.4_
 
-- [ ] B2. Shared behaviour: status mapping, timeout test, sample refusal
+- [ ] B2. CUT (2026-11-30, see above). Shared behaviour: status mapping, timeout test, sample refusal
   - DD9: 400 to 422, 402 and 403 to 402, 404 to 404, 503 to 502 with the upstream Retry-After; 401, 429, 5xx and timeouts as today. Injected `timeoutMs` so the timeout path is tested (it has no test today). For a route without a recorded sample, `X-Resurrect-Sample: 1` answers 501 in the common error shape before the key check and before any upstream call, even with a key.
   - Tests (in tests/compat-routes.test.js, using a descriptor with `sample: null`): each mapped status; the 502 on timeout with Retry-After; the 501 refusal with and without a key and no upstream call; the limiter shared across routes; Cache-Control no-store on every response; only api.foxapis.com contacted; the key never logged (console spied).
   - _Requirements: 10.2a, 10.3, 10.4, 10.5, 13.2_
 
-- [ ] B3. Crunchbase v3 route (live-only, asynchronous)
+- [ ] B3. CUT (2026-11-30, see above). Crunchbase v3 route (live-only, asynchronous)
   - Route row (`prefix: "/crunchbase-v3"`, `sample: false`) for `GET /compat/crunchbase-v3/v3.1/organizations/{permalink}`. Inputs `domain` or `name` forwarded to POST /v1/get_company_snapshot; neither present gives 422 with no upstream call (our rule, stated in the README). Key from `Authorization: Bearer` only.
   - Async per design B3: read `job_id` from the 202 body (502 if absent); poll GET /v1/jobs/{job_id} every 2 s within 25 s; `status` `done` returns the job body unchanged with `_resurrect`; `failed` or `error` gives 502; other statuses keep polling; budget exhausted gives 202 with `Retry-After: 5` and the job id in `_resurrect`; `?job=<id>` polls once, id checked against `^[A-Za-z0-9_-]{1,64}$`; the POST is never repeated.
   - Tests with SYNTHETIC bodies (named as such): 202 then done; 202 without a job id; failed; unknown status until budget; 202 on budget exhaustion with a short injected budget; `?job=` with a valid and an invalid id (no upstream call for the invalid one); 422 with no upstream call; the result equals the upstream body plus `_resurrect`; no second POST.
   - _Requirements: 9.5, 10.1, 10.4 to 10.7, 10.9, 13.2, 13.3_
 
-- [ ] B4. FullContact v2 company route
+- [ ] B4. CUT (2026-11-30, see above). FullContact v2 company route
   - Route row (`prefix: "/fullcontact-v2-company"`, `sample: false`) for `GET /compat/fullcontact-v2-company/v2/company/lookup`; the old `domain` parameter is used as is, `name` also accepted. Same behaviour and tests as B3 through the shared handler.
   - Regenerate the pages: the Crunchbase and FullContact pages now carry the live-only statement and the `Compat route` line from the table; page tests are updated for the new rows (1 box of 22 still).
   - _Requirements: 7.6, 9.1, 9.4, 10.1, 13.1, 13.2_
 
-- [ ] B5. README and the pages' plain statements
+- [ ] B5. CUT (2026-11-30, see above). README and the pages' plain statements
   - README: the routes and their paths, the limits (100 KB, 30 per 10 minutes per IP held per server instance, shared across routes), the two inputs rule, "live-only: no sample until real responses are captured", Alexa dropped and why (with source and date), and the assumptions: the job id key name `job_id`, the failure status names, whether polling costs credits, and that Pages Functions follow the Workers limits. The live path has not been run against the real FoxAPIs API.
   - _Requirements: 9.4, 10.5, 10.6, Out of scope_
 
-- [ ] B6. Deploy Part B and check it live
+- [ ] B6. CUT (2026-11-30, see above). Deploy Part B and check it live
   - `npm run deploy`. On the published site check, without sending a real key to any complete request: the sample header on each live-only route answers 501; no Authorization answers 401; a fake bearer with neither `domain` nor `name` answers 422 (no upstream call is made); an unknown path answers 404; every response has `Cache-Control: no-store`. Report the status codes. Commit the deploy status lines.
   - _Requirements: 10.2a, 10.3, 10.4_
 
 ## Part C: evidence
 
-- [ ] C1. Kiro evidence for the afterlife spec
+- [x] C1. Kiro evidence for the afterlife spec
   - Update submission/kiro-usage.md (commits table for this spec, what the openapi.json read settled and what it did not, the Alexa mapping that rests on the catalog snapshot alone, the unverified job-body names, the pages and routes that were not run against real FoxAPIs), submission/devpost.md, and the run logs under .kiro/logs (written by the agent, not chat exports, as before). Keep tests/submission.test.js passing, including the check that every commit id cited exists and starts with "Kiro:".
   - _Requirements: 13.4_
 
@@ -113,10 +115,10 @@ Order: Part A (all 22 pages), then Part B (two routes), then Part C (evidence). 
 | 4 Old call | A2, A4 |
 | 5 Revived code | A2, A4 |
 | 6 Fields and price | A5 |
-| 7 Try-it box | A5, A6, B4 |
+| 7 Try-it box | A5, A6 (B4 cut) |
 | 8 Sitemap | A1, A7, A9 |
-| 9 Choosing routes | A1, B3, B4, B5 |
-| 10 Route behaviour | B1 to B6 |
+| 9 Choosing routes | A1 (B3 to B5 cut) |
+| 10 Route behaviour | none: B1 to B6 cut |
 | 11 Facts and copy | A1, A3, A5, A7 |
 | 12 Accessibility, privacy | A3, A6, A7, A8 |
 | 13 Tests | every task |

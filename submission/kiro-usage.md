@@ -6,6 +6,8 @@ First written 2026-11-23, rewritten 2026-11-30. This page says what happened, no
 - The first engine commit (00830af) was written by an AI coding agent working from those specs. It was not written by Kiro. The commit carries a co-author trailer for that agent. The code uses plain JavaScript and node --test, not the TypeScript, vitest and fast-check stack that design.md proposes.
 - The landing page, the verified-links file, the deploy script and the first version of this submission folder were also prepared by an AI coding agent (task T2964), not by Kiro. Tasks 1 to 9 in tasks.md are that earlier work.
 - Tasks 10 to 20 in tasks.md, a deploy fix and a sample-mode fix were done in a Kiro IDE chat session (the session reports its client as Kiro IDE), one task at a time, in order. Each ended with `npm test`, `npm run build`, a commit starting "Kiro:" and a push to main. The commits are listed below.
+- The afterlife spec (.kiro/specs/afterlife: requirements.md, design.md and tasks.md) was created by Kiro in spec mode in the Kiro IDE, one stage at a time, with the owner's approval between stages. Spec mode and the approvals happened in the chat, so git cannot show them; that part is the owner's account. What git shows is the order: requirements in 0f65961, design in d6b9b37, tasks in 71b6b4a, each committed after the previous one, and each file records its approval and the changes asked for in its opening lines. The work from those tasks is listed in "The afterlife spec" below.
+- App address: https://scriptsold.com (the domain the owner attached on 2026-11-30). The deploy script checks https://scriptsold.pages.dev, the Cloudflare Pages address of the same deployment; the A9 and 404 checks below were run on both addresses.
 - Every commit in this repository, including the "Kiro:" ones, carries the repository owner's author identity (OsakaSaul). The "Kiro:" prefix on the subject line is the only marker. None of the 16 "Kiro:" commits in the table below has a co-author line.
 
 ## The commits that start with "Kiro:" and what each changed
@@ -33,6 +35,49 @@ Taken from `git log --grep="^Kiro:"` on 2026-11-30. Dates are the commit dates i
 Commits made after this table was written are not listed here; `git log --grep="^Kiro:"` is the full list.
 
 Note on 3a93969 (deploy fix): the Cloudflare Pages publish failed with "The path argument must be of type string or an instance of URL. Received undefined (fileURLToPath)", because the route imported two Node-only loaders that call `fileURLToPath(import.meta.url)`. The fix generates src/compat/bundle-data.js from the registry and the two fixtures, so the route imports plain data. That failure came from code Kiro wrote in tasks 13 and 14. This commit also contains part of the task 18 edit to scripts/build-site.mjs: the skip link and the `main` id on the graveyard page. The agent had stashed its unfinished task 18 changes, popped them, and then staged the whole file for the deploy fix. The rest of that task 18 edit (the skip link on the examples page) is in 790c2b4.
+
+## The afterlife spec (2026-11-30)
+What it is: one generated page per registry entry at https://scriptsold.com/dead/<id>/ (22 pages), a sitemap and robots.txt, a 404 page, sign-up links, and a try-it button on the Proxycurl page. Part B (two more compat routes) was cut by the owner; see below.
+
+How it was made: Kiro, in spec mode in the Kiro IDE, wrote requirements.md, then design.md, then tasks.md, and waited for the owner's approval between stages (the owner's account, as above). Then the owner asked for the tasks in batches (A1 to A3, A4 to A6, A7 to A9) with a commit and a push after each, and Kiro stopped after each batch and reported. Every commit below starts with "Kiro:", carries the owner's author identity, and has no co-author line (checked with `git log --format=%B` over the range).
+
+Taken from `git log --reverse 749ff75..fae6771` on 2026-11-30. Times are the commit times in the owner's local time (UTC+9). "22 pages" means the 22 files public/dead/<id>/index.html.
+| Commit | Date | Subject | Files |
+|---|---|---|---|
+| 0f65961 | 11-30 14:21 | afterlife requirements | added .kiro/specs/afterlife/requirements.md |
+| d6b9b37 | 11-30 14:31 | afterlife design | added .kiro/specs/afterlife/design.md (with the result of reading https://foxapis.com/openapi.json) |
+| 71b6b4a | 11-30 14:36 | afterlife tasks | added .kiro/specs/afterlife/tasks.md; edited README.md and this file (domain wording) |
+| 6b22e50 | 11-30 14:40 | A1: data files, shared helpers, Alexa unverified mark | added data/site.json, data/compat-routes.json, scripts/page-parts.mjs, tests/compat-routes-data.test.js; edited data/registry.json, scripts/build-site.mjs, requirements.md |
+| a5a713c | 11-30 14:43 | A2: example calls, titles, engine check | added scripts/dead-pages.mjs, tests/dead-pages-model.test.js; edited scripts/build-site.mjs, requirements.md (2.1a, the Alexa title) |
+| db9bf34 | 11-30 14:46 | A3: page renderer part 1 | added the 22 pages and tests/dead-pages.test.js; edited scripts/dead-pages.mjs, scripts/build-site.mjs |
+| b77366f | 11-30 14:51 | A4: old call and revived code | added tests/dead-pages-code.test.js; edited scripts/dead-pages.mjs and the 22 pages |
+| 1d9e26d | 11-30 14:54 | A5: fields, route statements, try-it markup | added tests/dead-pages-fields.test.js; edited scripts/dead-pages.mjs, public/styles.css and the 22 pages |
+| 62a5a7f | 11-30 14:56 | A6: try-it script | added public/dead/try-it.js, tests/try-it.test.js; edited the Proxycurl page, scripts/dead-pages.mjs, tests/dead-pages.test.js |
+| fe791ff | 11-30 15:01 | copy: no data vendor name on pages | edited data/registry.json and data/compat-routes.json (page-only wording), scripts/dead-pages.mjs, five test files, the Alexa page, requirements.md |
+| 6ee65ca | 11-30 15:04 | A7: sitemap, robots.txt, canonical links | added scripts/sitemap.mjs, public/sitemap.xml, public/robots.txt, tests/pages.js, tests/sitemap.test.js; edited the home, examples and graveyard pages and three existing test files |
+| 07a21e6 | 11-30 15:10 | A8: 360 px check, wrap fixes | edited docs/accessibility.md, public/styles.css, scripts/layout-harness.mjs |
+| 2ef54c9 | 11-30 15:16 | deploy status | README.md and submission/devpost.md: the status block, written by scripts/deploy-preview.ps1 |
+| 3aa035b | 11-30 15:17 | A9: deployed and checked | added .kiro/logs/afterlife-a9-live-check.md, two screenshots, scripts/check-try-it-browser.mjs; edited README.md, submission/devpost.md, scripts/deploy-preview.ps1 (the fix described below) |
+| be05edc | 11-30 15:24 | 404, copy, sign-up links | added public/404.html, tests/site-extras.test.js; edited the build scripts, the home page, seven dead pages, five test files, requirements.md |
+| fae6771 | 11-30 15:25 | deploy status | README.md and submission/devpost.md: the status block |
+The C1 commit that adds this section comes after this table and is not in it.
+
+What went wrong along the way (all in the commits above or in .kiro/logs/afterlife-a9-live-check.md):
+- The first 360 px run (A8) found 3 of the 22 pages scrolling sideways: a long inline code path on the Proxycurl page and long unbreakable words in two headings. Fixed in 07a21e6; the second run had no page-level overflow on 25 pages in two colour schemes.
+- The first A9 deploy stopped before uploading: wrangler's "already exists" answer came back wrapped mid-word, so the deploy script's text match missed it. Fixed in 3aa035b.
+- After A9, an unknown address answered HTTP 200 with the home page (Cloudflare Pages does that when a site has no 404.html). be05edc added public/404.html; after its deploy, /dead/nope/ answered 404 on both addresses.
+- One push was blocked by Kiro's permission check when it was chained with other commands; it went through as a separate command after the owner said to try it on its own.
+
+What the openapi.json read (2026-11-30, v1.5.0) settled and what it did not:
+- Settled: POST /v1/get_company_snapshot exists, is asynchronous (202, then poll GET /v1/jobs/{job_id}), and takes optional fields only. The Alexa target, POST /v1/brand/similarweb/domain, is not in the published contract, so its route was dropped and its page says the replacement is unverified and shows no revived code.
+- Not settled: the names in the job body (`job_id`, the status values). They were only needed for Part B, which is cut, so nothing built depends on them.
+- The Alexa mapping still rests on the catalog snapshot alone (data/catalog.snapshot.json lists that path as live); the contract does not confirm it.
+
+Part B (B1 to B6) was cut by the owner on 2026-11-30. The owner's reason: "the replacement endpoint is an asynchronous full report (about 5 minutes, HTML), so an old-shape route cannot be honest; the pages state this". The repository's sources confirm the asynchronous part only. openapi.json calls the answer "the short company snapshot" and gives no duration and no HTML field for that endpoint. The Crunchbase and FullContact pages state the asynchronous answer and "Mapped, but no compat route has been built."; they state no duration and no HTML. tasks.md records the same.
+
+Not run against the real FoxAPIs API: the revived code shown on the 22 pages (it is the engine's output, checked by tests and by a JavaScript import check and a Python compile, not executed against FoxAPIs). The only FoxAPIs-side request checked live was the compat route in sample mode, which answers from a recorded response and makes no upstream call. The sign-up and sign-in links were followed with curl to a 200 page on foxapis.com.
+
+Run logs: .kiro/logs/afterlife-a9-live-check.md (deploy, status codes on both addresses, the real-browser try-it check) and .kiro/logs/afterlife-run-log.md (test counts, the 360 px runs and the measurements). They are run logs written by the agent, not chat exports.
 
 ## MCP server
 - `.kiro/settings/mcp.json` names one server, `fetch`, started with `npx -y @kazuph/mcp-fetch`. Its one tool is `imageFetch`.
