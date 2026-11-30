@@ -31,6 +31,17 @@ async function call(path, opts = {}) {
 
 // ---- sample mode: person profile ------------------------------------------------
 
+test('sample mode works without any Authorization header (R5.1)', async () => {
+  // This is the key-free path: X-Resurrect-Sample: 1 must work with no key at all.
+  const { res, json } = await call('/compat/api/v2/linkedin', {
+    headers: { 'X-Resurrect-Sample': '1' },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(json._resurrect.sample, true);
+  assert.equal(res.headers.get('Cache-Control'), 'no-store');
+  assert.equal(res.headers.get('X-Resurrect-Source'), 'foxapis');
+});
+
 test('sample person profile returns old shape with _resurrect.sample: true', async () => {
   const { res, json } = await call('/compat/api/v2/linkedin', {
     headers: { Authorization: 'Bearer test-key', 'X-Resurrect-Sample': '1' },
@@ -73,18 +84,24 @@ test('sample work email returns fixture body with _resurrect.sample: true', asyn
 
 // ---- auth checks ----------------------------------------------------------------
 
-test('missing Authorization returns 401 in old error shape', async () => {
-  const { res, json } = await call('/compat/api/v2/linkedin', {
+test('missing Authorization returns 401 only on the live path (not sample mode)', async () => {
+  // Sample mode: no auth needed -> 200
+  const { res: sampleRes } = await call('/compat/api/v2/linkedin', {
     headers: { 'X-Resurrect-Sample': '1' },
   });
-  assert.equal(res.status, 401);
+  assert.equal(sampleRes.status, 200);
+  // Live path: no auth -> 401
+  const { res: liveRes, json } = await call('/compat/api/v2/linkedin', {
+    headers: {},
+  });
+  assert.equal(liveRes.status, 401);
   assert.ok(json.detail, 'has detail');
-  assert.equal(res.headers.get('Cache-Control'), 'no-store');
+  assert.equal(liveRes.headers.get('Cache-Control'), 'no-store');
 });
 
-test('malformed Authorization (no Bearer) returns 401', async () => {
+test('malformed Authorization (no Bearer) returns 401 on the live path', async () => {
   const { res } = await call('/compat/api/v2/linkedin', {
-    headers: { Authorization: 'Basic dXNlcjpwYXNz', 'X-Resurrect-Sample': '1' },
+    headers: { Authorization: 'Basic dXNlcjpwYXNz' },
   });
   assert.equal(res.status, 401);
 });

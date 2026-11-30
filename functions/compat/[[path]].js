@@ -151,18 +151,8 @@ export async function onRequest(context) {
   // Look up the endpoint definition from bundled registry data.
   const ep = proxycurlApi.endpoints.find((e) => e.id === route.id);
 
-  // Auth check: require Authorization: Bearer <anything>
-  const authHeader = request.headers.get('Authorization') || '';
-  if (!authHeader.trim()) {
-    return jsonResponse(oldError('Authentication credentials were not provided.'), 401);
-  }
-  if (!/^Bearer\s+\S/.test(authHeader)) {
-    return jsonResponse(oldError('Invalid authorization token.'), 401);
-  }
-
-  const callerKey = authHeader.replace(/^Bearer\s+/i, '').trim();
-
   // ---- Sample mode -------------------------------------------------------
+  // Sample mode works without a key (R5.1). Check it before the auth guard.
   const isSample = request.headers.get('X-Resurrect-Sample') === '1';
   if (isSample) {
     let body;
@@ -176,6 +166,17 @@ export async function onRequest(context) {
     }
     return jsonResponse(body, 200, { 'X-Resurrect-Sample': 'true' });
   }
+
+  // Auth check: require Authorization: Bearer <anything> for the live path.
+  const authHeader = request.headers.get('Authorization') || '';
+  if (!authHeader.trim()) {
+    return jsonResponse(oldError('Authentication credentials were not provided.'), 401);
+  }
+  if (!/^Bearer\s+\S/.test(authHeader)) {
+    return jsonResponse(oldError('Invalid authorization token.'), 401);
+  }
+
+  const callerKey = authHeader.replace(/^Bearer\s+/i, '').trim();
 
   // ---- Live path ---------------------------------------------------------
 
