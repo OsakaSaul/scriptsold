@@ -11,7 +11,7 @@ Resurrect (scriptsold)
 ## Status of the working app
 
 <!-- deploy-status:start -->
-Status: LIVE. https://scriptsold.pages.dev returned HTTP 200 with the engine script tag at 2026-11-30 06:55 UTC (checked by scripts/deploy-preview.ps1).
+Status: LIVE. https://scriptsold.pages.dev returned HTTP 200 with the engine script tag at 2026-11-30 07:04 UTC (checked by scripts/deploy-preview.ps1).
 <!-- deploy-status:end -->
 
 Working app address for the form: https://scriptsold.com. The status line above is written by the deploy script, which checks the Cloudflare Pages address of the same deployment; scriptsold.com was checked separately after each deploy (.kiro/logs/afterlife-a9-live-check.md).
