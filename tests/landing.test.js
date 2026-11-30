@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { root, data } from './helpers.js';
+import { PAGES } from './pages.js';
+
+const ORIGIN = JSON.parse(readFileSync(join(root, 'data', 'site.json'), 'utf8')).origin;
 
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
 function walk(dir, out = []) {
@@ -87,11 +90,13 @@ test('the page script makes only same-site GETs, none on the paste path', () => 
 });
 
 test('the page loads nothing from another site and the policy forbids it', () => {
-  for (const f of ['index.html', 'examples.html']) {
+  for (const f of PAGES) {
     const html = read('public', f);
     assert.match(html, /connect-src 'self'/.test(html) ? /./ : /default-src 'self'/);
     for (const m of html.matchAll(/<(script|img|link|iframe|source)\b[^>]*\b(src|href)="(https?:[^"]+)"/g)) {
-      assert.ok(m[1] === 'a', `${f} loads ${m[3]} from another site`);
+      // a canonical link names this site's own address; it loads nothing
+      const canonical = m[1] === 'link' && /rel="canonical"/.test(m[0]) && m[3].startsWith(`${ORIGIN}/`);
+      assert.ok(m[1] === 'a' || canonical, `${f} loads ${m[3]} from another site`);
     }
   }
   assert.match(indexHtml, /connect-src 'self'/);
@@ -129,6 +134,7 @@ test('every mapped endpoint in the registry has a verified link, and the page sc
 test('every http link in the page is either in the verified list, the repository, or a vendor notice from the registry', () => {
   const allowed = new Set([...links.endpoints, ...links.alternatives, ...links.general].map((l) => l.url));
   allowed.add('https://github.com/OsakaSaul/scriptsold');
+  allowed.add(`${ORIGIN}/`); // the canonical link
   for (const m of indexHtml.matchAll(/href="(https?:[^"]+)"/g)) assert.ok(allowed.has(m[1]), `${m[1]} is not a verified link`);
   for (const a of data.registry.apis) assert.match(a.source.url, /^https:\/\//);
 });
@@ -172,7 +178,7 @@ function tags(html, names) {
 const attr = (a, k) => (a.match(new RegExp(`\\b${k}="([^"]*)"`)) || [])[1];
 
 test('every control and link in the page has a title and an aria-label', () => {
-  for (const f of ['index.html', 'examples.html']) {
+  for (const f of PAGES) {
     const found = tags(read('public', f), ['button', 'select', 'textarea', 'input', 'a']);
     assert.ok(found.length >= 3);
     for (const t of found) {

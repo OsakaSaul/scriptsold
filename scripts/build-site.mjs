@@ -5,7 +5,8 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, exis
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { buildDeadPages } from './dead-pages.mjs';
-import { esc, rich, loadLinkCheck, linkFlagMap, linkFlagParagraph } from './page-parts.mjs';
+import { sitemapXml, robotsTxt } from './sitemap.mjs';
+import { esc, rich, loadLinkCheck, loadSite, linkFlagMap, linkFlagParagraph } from './page-parts.mjs';
 
 // Regenerates src/compat/bundle-data.js from the registry and fixtures.
 // Called by buildSite() so the Pages Function always has fresh data.
@@ -69,6 +70,9 @@ export function buildSite() {
   writeFileSync(join(pub, 'examples.html'), examplesPage());
   writeFileSync(join(pub, 'graveyard.html'), graveyardPage());
   buildDeadPages({ write: true });
+  const { registry: reg } = loadData();
+  writeFileSync(join(pub, 'sitemap.xml'), sitemapXml(loadSite().origin, reg));
+  writeFileSync(join(pub, 'robots.txt'), robotsTxt(loadSite().origin));
 }
 
 export function graveyardPage(linkCheck = loadLinkCheck()) {
@@ -83,8 +87,9 @@ export function graveyardPage(linkCheck = loadLinkCheck()) {
     return `<li class="g-card">
 <span class="nm">${esc(api.name)}</span>
 <span class="badge ${esc(statusWord)}">${esc(statusWord)}${esc(dateText)}</span>
-<p class="g-summary">${esc(api.summary)}</p>
+<p class="g-summary">${rich(api.summary)}</p>
 <a href="${esc(api.source.url)}" target="_blank" rel="noopener noreferrer" title="Vendor notice for ${esc(api.name)} (opens in a new tab)" aria-label="Vendor notice for ${esc(api.name)}, opens in a new tab">Source notice, read ${esc(api.source.read_on)}</a>${flagHtml}
+<p class="g-more"><a href="/dead/${esc(api.id)}/" title="The page for ${esc(api.name)}: what ended, the old call, the revived code" aria-label="The page for ${esc(api.name)}: what ended, the old call, the revived code">Read the page for ${esc(api.name)}</a></p>
 </li>`;
   });
   return `<!doctype html>
@@ -95,6 +100,7 @@ export function graveyardPage(linkCheck = loadLinkCheck()) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Resurrect: the graveyard</title>
 <meta name="description" content="Every dead and ending API tracked by Resurrect. Each entry carries a dated shutdown notice from the vendor.">
+<link rel="canonical" href="${esc(loadSite().origin)}/graveyard">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -166,6 +172,7 @@ function examplesPage() {
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Resurrect: worked examples</title>
 <meta name="description" content="Three worked examples: input, generated JavaScript and Python, and the field-mapping table.">
+<link rel="canonical" href="${esc(loadSite().origin)}/examples">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>

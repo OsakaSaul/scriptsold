@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from './helpers.js';
+import { PAGES } from './pages.js';
 
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
 const css = read('public', 'styles.css');
@@ -108,7 +109,7 @@ test('the hero scene is clipped on narrow screens: its ground strip is wider tha
 });
 
 test('every page has a language, a skip link that points at an existing id, and a main landmark', () => {
-  for (const f of ['index.html', 'examples.html', 'graveyard.html']) {
+  for (const f of PAGES) {
     const html = read('public', f);
     assert.match(html, /<html lang="en">/, f);
     assert.equal([...html.matchAll(/<main\b/g)].length, 1, `${f}: exactly one main`);
@@ -129,7 +130,7 @@ test('the result area is a polite live region that takes focus, and the page sho
 });
 
 test('page order follows the visual order: no positive tabindex anywhere', () => {
-  for (const f of ['index.html', 'examples.html', 'graveyard.html']) {
+  for (const f of PAGES) {
     assert.ok(!/tabindex="[1-9]/.test(read('public', f)), f);
   }
   assert.ok(!/tabindex['"]?\s*[:=]\s*['"]?[1-9]/.test(read('public', 'app.js')));

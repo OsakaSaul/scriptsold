@@ -44,7 +44,7 @@ Order: Part A (all 22 pages), then Part B (two routes), then Part C (evidence). 
   - Tests (tests/try-it.test.js): the file holds exactly one `fetch(`, no XHR, beacon, WebSocket or EventSource; run against the fake DOM used in tests/ui.test.js it prints a 200 sample (with the sample label), a 429 and a network error, makes exactly one request per click, and sends no visitor text; the CSP on the page stays without inline script and third-party loads.
   - _Requirements: 7.1 to 7.4, 7.7, 7.8, 12.2, 12.3_
 
-- [ ] A7. Sitemap, robots.txt, canonical links, graveyard links; adapt existing tests
+- [x] A7. Sitemap, robots.txt, canonical links, graveyard links; adapt existing tests
   - `scripts/sitemap.mjs`: `pageUrls`, `sitemapXml` (no `lastmod`), `robotsTxt` (`User-agent: *`, `Allow: /`, one `Sitemap:` line). URLs: `/`, `/examples`, `/graveyard`, then `/dead/<id>/` for every entry (25 today), on the origin from data/site.json. Add `rel="canonical"` to index, examples and graveyard (generated and static). Graveyard cards link to `/dead/<id>/`; every dead page links back to the graveyard and home.
   - Adapt, minimally: tests/landing.test.js (a `<link rel="canonical">` is not loading from another site; the origin joins the allowed https links), tests/site.test.js and tests/a11y.test.js (page lists come from `tests/pages.js`, so the 22 pages get the disclaimer, copy, performance-claim, skip-link, `main`, `lang` and `tabindex` checks).
   - Tests (tests/sitemap.test.js): the URL set equals the built pages; well-formed XML; no `lastmod`; every URL's file exists; robots.txt content; every canonical equals its sitemap URL; every entry is linked from the graveyard.
