@@ -11,7 +11,7 @@ Resurrect (scriptsold)
 ## Status of the working app
 
 <!-- deploy-status:start -->
-Status: LIVE. https://scriptsold.pages.dev returned HTTP 200 with the engine script tag at 2026-11-30 03:59 UTC (checked by scripts/deploy-preview.ps1).
+Status: LIVE. https://scriptsold.pages.dev returned HTTP 200 with the engine script tag at 2026-11-30 04:27 UTC (checked by scripts/deploy-preview.ps1).
 <!-- deploy-status:end -->
 
 Working app address, to be entered in the form only after the status line above says LIVE: https://scriptsold.pages.dev (after the deploy step).
@@ -47,8 +47,8 @@ The full table, with every commit and what it changed, is in submission/kiro-usa
 
 - Spec-driven development: .kiro/specs/resurrect has requirements.md (EARS acceptance criteria), design.md (architecture, mapping tables and twelve numbered correctness properties) and tasks.md.
 - Steering: .kiro/steering/product.md (the honesty rules), tech.md and structure.md. They were present as workspace rules in the Kiro session; no rule is claimed to have changed an output.
-- Hooks: two files in .kiro/hooks/. run-tests-on-save.json registered at session start but was not seen firing. check-secrets-on-save.json was rejected by Kiro (wrong action type) until it was fixed on 2026-11-30, and then fired once.
-- MCP: .kiro/settings/mcp.json names one server, fetch. Kiro's log shows it connecting on 2026-11-30. It was never called. Powers and custom agents: not used.
+- Hooks: two files in .kiro/hooks/. Both had a defect until 2026-11-30: check-secrets-on-save.json used an action type Kiro rejects, and run-tests-on-save.json had a pattern that could never match a Windows path. After the fixes both were seen running: the secrets hook delivered its instruction after six saves, and the test hook ran `npm test` on a matching save (the example files were rewritten 4.8 seconds after the save, and not after a save of a file that does not match).
+- MCP: .kiro/settings/mcp.json names one server, fetch. Kiro's log shows it connecting on 2026-11-30. It was never called during tasks 10 to 19; in the evidence update it was called five times (arguments and results in .kiro/logs/mcp-fetch-run.md): four checks that the registry sources moved in task 19 still say what the registry claims, and one read of a FoxAPIs documentation page. Powers and custom agents: not used.
 - Property-style tests: tests/properties/ (P1 to P4, P6 to P11) and tests/registry.test.js (P5 and P12). They use a seeded random generator, not the fast-check library. No property test failed during Kiro's tasks.
 
 What Kiro produced and what it did not: the specs, steering and the first hook were drafted by an AI coding agent as inputs, and the engine in src/, the page and the first tests were written by an AI coding agent working from those specs (tasks 1 to 9 in tasks.md). In a Kiro IDE chat session, tasks 10 to 19 were then done one at a time, each ending in a commit starting "Kiro:", plus a deploy fix and a sample-mode fix. Those commits add the graveyard page, the compat route (sample mode, live path, size and rate limits), the translate module, detection of URLs held in variables, an accessibility pass, a link checker, and the evidence files. Some of that work failed first: the first publish to Cloudflare Pages failed because of code written in tasks 13 and 14, and the sample mode answered 401 without a key until it was fixed. The files under .kiro/logs are run logs, not chat exports. See submission/kiro-usage.md for what was not proven.
@@ -57,10 +57,10 @@ What Kiro produced and what it did not: the specs, steering and the first hook w
 
 - Kiro app: the Kiro IDE (chat session).
 - Spec-driven development: tasks 10 to 19 from tasks.md, one commit each (23a948a, 0cc53ac, a454236, ccdad9b, 49dcce4, af65e53, 66aded5, d2e6165, 790c2b4, 7114934), plus a deploy fix (3a93969), a sample-mode fix (43d0745) and the deploy status lines (5ef985b). [SAUL: how that compared with vibe coding]
-- Agent hooks: the secrets hook fired once, after being fixed; the run-tests-on-save hook was not seen firing.
+- Agent hooks: both hooks were broken until 2026-11-30 and both were seen running after the fixes (details in submission/kiro-usage.md). What they caught: [SAUL: anything you saw a hook catch or save you; the agent saw no failure reported].
 - Steering: [SAUL: which steering rule changed what Kiro produced, if you saw one]
 - Property-based testing: no property test failed while Kiro worked.
-- Custom agents, MCP, powers: one MCP server configured and connected, never called. Powers and custom agents not used.
+- Custom agents, MCP, powers: one MCP server, used five times in the evidence update and never before. Powers and custom agents not used.
 ## Challenges
 
 - Dating each shutdown from a linked notice, and keeping ended, scheduled and moved apart, so nothing still running is called dead.
@@ -74,7 +74,7 @@ What Kiro produced and what it did not: the specs, steering and the first hook w
 Ideas, not built yet:
 
 - Run the compat route's key-forwarding path once against the real FoxAPIs API with a free key.
-- Find out why the run-tests-on-save hook never ran, and use the MCP server for a real step.
+- Settle the Enrich person credits: the FoxAPIs page says 200 credits a call, while the catalog snapshot, the sample and the README say 100.
 - More dead APIs in the registry, each with a dated source.
 - In-place replacement for more languages.
 ## Built with
@@ -90,6 +90,7 @@ JavaScript (no dependencies), HTML, CSS, Node test runner, Cloudflare Pages and 
 - The compatibility route covers two Proxycurl calls (person profile and work email). Its sample mode was checked on the published site. Its path that forwards a key to FoxAPIs was tested only against a fake FoxAPIs, never the real one, and its timeout path has no test. The generated replacement code also returns the old field names itself.
 - Accessibility: contrast and the 360 px layout were measured; no screen reader or hand keyboard check was done (docs/accessibility.md).
 - All 22 source links answered on 2026-11-30; only the four that had moved were read in full.
+- The credits shown for the person-profile call come from a catalog snapshot of 2026-11-23 (100 credits). The FoxAPIs page read on 2026-11-30 says 200. This has not been reconciled.
 
 ## Names and affiliation
 

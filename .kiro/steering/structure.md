@@ -7,7 +7,7 @@
 data/                    registry.json (each entry has a source link), catalog.snapshot.json, foxapis-links.json
 src/                     engine: detect, redact, blocks, emit, fieldtable, registry, resurrect, cli
 public/                  static site; public/engine/ is generated
-functions/               not there yet: compat routes (tasks 13 to 15)
+functions/               Pages Functions: functions/compat/[[path]].js (the compat route)
 fixtures/                recorded FoxAPIs samples and dead-API inputs
 tests/                   node --test; tests/properties/ for property-style tests
 scripts/                 build, snapshot, checks, deploy

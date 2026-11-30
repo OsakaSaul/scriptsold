@@ -1,6 +1,6 @@
 # Implementation Plan: Resurrect
 
-State on 2026-11-25. Tasks 1 to 9 were built BEFORE Kiro was used here, by another AI coding agent (see submission/kiro-usage.md); they are ticked so Kiro does not rebuild them. Tasks 10 to 19 were done by Kiro and ticked afterwards (see git log). Unticked tasks are the remaining work. Each is sized for one Kiro run. Read .kiro/steering/tech.md first: plain JavaScript, node --test, no runtime dependencies.
+State on 2026-11-25. Tasks 1 to 9 were built BEFORE Kiro was used here, by another AI coding agent (see submission/kiro-usage.md); they are ticked so Kiro does not rebuild them. Tasks 10 to 20 were done by Kiro and ticked afterwards (see git log). Unticked tasks are the remaining work. Each is sized for one Kiro run. Read .kiro/steering/tech.md first: plain JavaScript, node --test, no runtime dependencies.
 
 ## Done (not by Kiro)
 
@@ -19,11 +19,11 @@ State on 2026-11-25. Tasks 1 to 9 were built BEFORE Kiro was used here, by anoth
 - [x] 7. Static page: paste box, tombstone cards, resurrection animation with reduced motion, disclaimer, content security policy; examples page
   - _Requirements: 1.1, 2.8, 7.1, 7.2, 7.3, 7.7, 8.1, 8.2, 8.4, 8.5_
 - [x] 8. Command line tool (src/cli.js) and three worked examples in docs/examples
-- [x] 9. Deploy script, npm run deploy and wrangler.toml (not deployed yet)
+- [x] 9. Deploy script, npm run deploy and wrangler.toml (the site was published with it on 2026-11-30; see git log)
 
 ## Remaining (Kiro does these, one per run, in order)
 
-Tasks 10 to 19: (done by Kiro, see git log)
+Tasks 10 to 20: (done by Kiro, see git log)
 
 - [x] 10. Kiro setup: add .kiro/settings/mcp.json with one MCP server that is really used while building, and a second hook in .kiro/hooks/ that checks saved files for secret-looking strings
   - _Requirements: 9.1_
@@ -45,5 +45,5 @@ Tasks 10 to 19: (done by Kiro, see git log)
   - _Requirements: 7.4, 7.5, 7.6_
 - [x] 19. Script scripts/check-links.mjs that requests every registry source link and reports status; run it, and fix or flag dead links with the read date
   - _Requirements: 8.3_
-- [ ] 20. Kiro evidence: update submission/kiro-usage.md and the Kiro section of submission/devpost.md to say exactly what Kiro wrote (tasks, commits, hooks seen firing, MCP used); update tests/submission.test.js only where the old sentences are no longer true
+- [x] 20. Kiro evidence: update submission/kiro-usage.md and the Kiro section of submission/devpost.md to say exactly what Kiro wrote (tasks, commits, hooks seen firing, MCP used); update tests/submission.test.js only where the old sentences are no longer true
   - _Requirements: 9.1, 9.4_

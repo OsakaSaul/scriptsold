@@ -70,7 +70,8 @@ test('the submission kit exists, never says "built with Kiro", and keeps its dis
   // disclosures that must not quietly disappear
   assert.match(usage, /3a93969[\s\S]*also contains part of the task 18 edit/, 'the deploy-fix commit disclosure is missing');
   assert.match(usage, /not chat exports/, 'the run-log disclosure is missing');
-  assert.match(usage, /The MCP server[\s\S]{0,40}|It was not used\./, 'the MCP statement is missing');
+  assert.match(usage, /\.kiro\/logs\/mcp-fetch-run\.md/, 'the MCP evidence file is not named');
+  assert.ok(existsSync(join(root, '.kiro', 'logs', 'mcp-fetch-run.md')), 'the MCP run log is missing');
 });
 
 test('every commit id the submission docs cite exists and starts with "Kiro:"', () => {

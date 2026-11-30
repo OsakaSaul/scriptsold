@@ -17,16 +17,16 @@ Where FoxAPIs has no matching endpoint, Resurrect says so plainly and does not f
 | Id | Dead API | What ended | Date | Primary source |
 |---|---|---|---|---|
 | proxycurl | Proxycurl (LinkedIn data API by Nubela) | whole service shut down, after a LinkedIn lawsuit settled | 2025-07-04 | https://nubela.co/blog/goodbye-proxycurl/ (read 2026-11-23); LinkedIn statement https://news.linkedin.com/2025/LinkedInWinsLegalBattleToProtectMemberData (seen in search, not opened) |
-| clearbit-logo | Clearbit Logo API (public logo URL) | public URL no longer available | 2025-12-08 (earlier notice said 2025-12-01) | https://clearbit.com/changelog/2025-10-22 and /2025-02-13 (read 2026-11-23, notice dated 2025-11-24) |
+| clearbit-logo | Clearbit Logo API (public logo URL) | public URL no longer available | 2025-12-08 (earlier notice said 2025-12-01) | https://clearbit.com/changelog (read 2026-11-30; it lists the Logo API entry dated November 24, 2025; the earlier address https://clearbit.com/changelog/2025-10-22, read 2026-11-23, now redirects here; the /2025-02-13 address named before was not re-checked) |
 | clearbit-free | Clearbit free tools (free platform, Clearbit Connect, Weekly Visitor Report, TAM calculator) | discontinued | 2025-04-30 | https://clearbit.com/changelog/2025-02-13 (read) |
 | bing-search | Bing Search APIs (Search and Custom Search) | retired | 2025-08-11 | https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement (read) |
 | instagram-basic-display | Instagram Basic Display API | ended | 2024-12-04 | https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api (read, announced 2024-09-04) |
-| reversecontact-legacy | Reverse Contact legacy person routes (/v2/resolve/persons/email, /v2/resolve/persons/name, /v2/search/persons) | return 410 Gone | 2026-10-13 | https://docs.reversecontact.com/guides/july-2026-platform-update (read) |
+| reversecontact-legacy | Reverse Contact legacy person routes (/v2/resolve/persons/email, /v2/resolve/persons/name, /v2/search/persons) | return 410 Gone | 2026-10-13 | https://docs.reversecontact.com/changes (read 2026-11-30; the earlier address https://docs.reversecontact.com/guides/july-2026-platform-update now redirects here) |
 | reversecontact-activities | Reverse Contact Activities (posts, comments, reactions) | discontinued | 2026-07-01 | same page (read) |
 | dataforseo-pinterest | DataForSEO Pinterest API and Social Media API suite | support ended | 2026-09-16 | https://dataforseo.com/update/ending-support-pinterest-and-social-media-ap%D1%96 (read; the real address ends with a Cyrillic i, copy it from the DataForSEO update list) |
 
 Scheduled but NOT yet dead on 2026-11-23 (shown as "ending soon", never as "dead"):
-- Lusha Person API v2 (GET /v2/person): Sunset header since 2026-05-18, live until 2026-11-30. Source https://docs.lusha.com/tutorials/person-api-v1-deprecation (read).
+- Lusha Person API v2 (GET /v2/person): Sunset header since 2026-05-18, live until 2026-11-30. Source https://docs.lusha.com/tutorials/v3-migration-guide (read 2026-11-30; the earlier address https://docs.lusha.com/tutorials/person-api-v1-deprecation now redirects here).
 - Buffer legacy REST API: retiring 2027-02-01 (search result, https://buffer.com/resources/legacy-rest-api-retired/, not opened). No FoxAPIs mapping.
 
 NOT claimed dead (no primary source): Clearbit paid Enrichment, Reveal, Prospector, Autocomplete. A third-party article says access became HubSpot-only; Clearbit published no end date that we found. Resurrect must NOT say these are shut down.
