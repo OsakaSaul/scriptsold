@@ -6,6 +6,10 @@ import { spawnSync } from 'node:child_process';
 import { root } from './helpers.js';
 import { SITE_PAGES } from './pages.js';
 import { trimmedCatalog, graveyardPage } from '../scripts/build-site.mjs';
+import { exampleCall, LANGS } from '../scripts/dead-pages.mjs';
+import { resurrect } from '../src/resurrect.js';
+import { fieldRows } from '../src/fieldtable.js';
+import { loadData } from '../src/node.js';
 
 const SECRET_SHAPES = new RegExp(['s' + 'k_(live|test)_', 'gh[po]_[A-Za-z0-9]{20}', 'xox[baprs]-[A-Za-z0-9-]{10}', 'AK' + 'IA[0-9A-Z]{16}', '-----BEGIN [A-Z ]*PRIV' + 'ATE KEY'].join('|'));
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
@@ -71,6 +75,22 @@ test('copy rules: no traffic-data vendor name in any page, script or stylesheet,
   for (const f of files) {
     const text = readFileSync(f, 'utf8');
     for (const re of PAGE_ONLY_FORBIDDEN) assert.ok(!re.test(text), `${f} matches ${re}`);
+  }
+});
+test('copy rules: engine results name no traffic-data vendor, for every registry example and every example file', () => {
+  const { registry, catalog } = loadData();
+  const inputs = [];
+  for (const api of registry.apis) for (const ep of api.endpoints) for (const lang of LANGS) inputs.push({ where: `${api.id}/${ep.id} (${lang})`, code: exampleCall(api, ep, lang), lang });
+  for (const dir of [join(root, 'public', 'examples'), join(root, 'examples', 'video')]) {
+    for (const f of walk(dir)) inputs.push({ where: f, code: readFileSync(f, 'utf8'), lang: f.endsWith('.py') ? 'py' : 'js' });
+  }
+  assert.ok(inputs.length >= 117 + 6);
+  for (const { where, code, lang } of inputs) {
+    // everything the result page can show: code, snippets, notes, changes, reasons, field rows
+    const r = resurrect(code, { registry, catalog, language: lang });
+    const rows = r.snippets.map((s) => fieldRows(registry.apis.find((a) => a.id === s.api).endpoints.find((e) => e.id === s.endpoint)));
+    const text = JSON.stringify([r, rows]);
+    for (const re of PAGE_ONLY_FORBIDDEN) assert.ok(!re.test(text), `engine result for ${where} matches ${re}: ${text.match(new RegExp(`.{0,60}${re.source}.{0,30}`, 'i'))}`);
   }
 });
 

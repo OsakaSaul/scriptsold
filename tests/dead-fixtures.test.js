@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { detect } from '../src/detect.js';
-import { resurrect, MARKER } from '../src/resurrect.js';
+import { resurrect, MARKER, UNVERIFIED_MARKER } from '../src/resurrect.js';
 import { data, root } from './helpers.js';
 
 const dir = join(root, 'fixtures', 'dead');
@@ -39,7 +39,16 @@ for (const f of fixtures) {
     const ep = api.endpoints.find((e) => e.id === f.endpointId);
     assert.equal(Boolean(ep.mapping), f.mapped);
     const res = resurrect(`const r = await fetch("${f.deadUrl}");\n`, opts);
-    if (f.mapped) {
+    if (f.mapped && ep.mapping.verification && ep.mapping.verification.status === 'unverified') {
+      // mapped in the registry but not in the published contract: detected, marked, left alone, no path shown
+      assert.ok(res.code.includes(UNVERIFIED_MARKER), f.id);
+      assert.ok(!res.code.includes('api.foxapis.com'), f.id);
+      assert.equal(res.snippets.length, 0, f.id);
+      assert.equal(res.matches[0].mapped, false);
+      assert.equal(res.matches[0].unverified, true);
+      assert.match(res.unmapped[0].reason, /unverified \(endpoint not in the published contract, checked \d{4}-\d{2}-\d{2}\)/);
+      assert.ok(!JSON.stringify(res).includes(ep.mapping.foxapis.path), 'the unconfirmed path is not shown');
+    } else if (f.mapped) {
       assert.equal(res.unmapped.length, 0);
       assert.ok(res.code.includes('api.foxapis.com' + f.foxapis.path), f.id);
     } else {

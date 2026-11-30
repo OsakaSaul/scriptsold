@@ -1,7 +1,7 @@
 // Field-mapping tables. Every row carries its basis, so a reader can see what
 // each claim rests on. Rows with rule null are old fields FoxAPIs cannot fill.
 
-import { creditsText } from './registry.js';
+import { creditsText, copyNote } from './registry.js';
 import { statusPhrase } from './emit.js';
 
 export function fieldRows(ep) {
@@ -46,7 +46,7 @@ export function fieldTableMarkdown(api, ep, catalog) {
   if (m.result.kind === 'old-shape') {
     lines.push('The generated code returns the old field names. Where FoxAPIs has no value the field is null and the reason is listed in _resurrect.unfilled.');
   } else {
-    lines.push(m.result.rawNote);
+    lines.push(copyNote(m.result));
   }
   lines.push('');
   const rows = fieldRows(ep);

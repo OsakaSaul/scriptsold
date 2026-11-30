@@ -101,7 +101,7 @@ function card(m, reduced) {
   c.append(el('p', {}, `Line ${m.line}. ${m.label}. `, extLink(m.source, 'Source notice', `Vendor notice for ${m.apiName}`)));
   const path = m.mapped ? mappedPath(m) : null;
   const target = path ? endpointLink(path) : null;
-  const small = el('p', { class: 'small' }, m.mapped ? 'A matching FoxAPIs endpoint exists. Replacement code is below. ' : 'Stays buried: no FoxAPIs equivalent. Your code is left as it is.');
+  const small = el('p', { class: 'small' }, m.mapped ? 'A matching FoxAPIs endpoint exists. Replacement code is below. ' : m.unverified ? 'Not rewritten: the FoxAPIs replacement is unverified. Your code is left as it is.' : 'Stays buried: no FoxAPIs equivalent. Your code is left as it is.');
   if (target) small.append(target);
   c.append(small);
   c.append(el('div', { class: 'beam', 'aria-hidden': 'true' }));

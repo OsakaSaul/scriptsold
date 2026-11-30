@@ -3,6 +3,7 @@
 // snapshot; nothing is invented here.
 
 import { jsString, pyString } from './util.js';
+import { copyNote } from './registry.js';
 
 const BASE = 'https://api.foxapis.com';
 const NL = String.fromCharCode(10);
@@ -85,7 +86,7 @@ export function emitJs(api, ep, opts = {}) {
   if (kind === 'old-shape') {
     out.push(c('Fields FoxAPIs cannot fill come back as null; the reasons are in _resurrect.unfilled.'));
   } else {
-    out.push(c(mapping.result.rawNote));
+    out.push(c(copyNote(mapping.result)));
   }
 
   if (kind === 'old-shape') {
@@ -173,7 +174,7 @@ export function emitPy(api, ep) {
   const out = ['import json', 'import os', 'import re', 'import time', 'import urllib.error', 'import urllib.request', ''];
   out.push(...headerLines(api, ep, mapping, c));
   if (kind === 'old-shape') out.push(c('Fields FoxAPIs cannot fill come back as None; the reasons are in _resurrect["unfilled"].'));
-  else out.push(c(mapping.result.rawNote));
+  else out.push(c(copyNote(mapping.result)));
   out.push('');
 
   if (kind === 'old-shape') {

@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { resurrect } from '../src/resurrect.js';
 import { statusPhrase } from '../src/emit.js';
 import { fieldRows } from '../src/fieldtable.js';
-import { creditsText } from '../src/registry.js';
+import { creditsText, isUnverified as mappingUnverified } from '../src/registry.js';
 import { loadData } from '../src/node.js';
 import { esc, rich, loadLinkCheck, loadSite, loadCompatRoutes, linkFlagMap, linkFlagParagraph, signupParagraph } from './page-parts.mjs';
 
@@ -108,8 +108,9 @@ export function assertDetected(registry, catalog) {
         if (found.length !== 1 || found[0] !== `${api.id}/${ep.id}`) {
           throw new Error(`${where}: the engine found ${found.length ? found.join(', ') : 'nothing'} in the example call`);
         }
-        if (r.matches[0].mapped !== Boolean(ep.mapping)) {
-          throw new Error(`${where}: the engine says mapped=${r.matches[0].mapped}, the registry says ${Boolean(ep.mapping)}`);
+        const want = Boolean(ep.mapping) && !mappingUnverified(ep.mapping);
+        if (r.matches[0].mapped !== want) {
+          throw new Error(`${where}: the engine says mapped=${r.matches[0].mapped}, the registry says ${want}`);
         }
         cases++;
       }

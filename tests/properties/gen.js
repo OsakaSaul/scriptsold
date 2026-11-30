@@ -56,8 +56,9 @@ export function allCalls() {
   return out;
 }
 
+// Calls the engine rewrites: mapped, and not marked unverified (those are detected but left alone).
 export function mappedCalls() {
-  return allCalls().filter((c) => c.ep.mapping);
+  return allCalls().filter((c) => c.ep.mapping && !(c.ep.mapping.verification && c.ep.mapping.verification.status === 'unverified'));
 }
 export function unmappedCalls() {
   return allCalls().filter((c) => !c.ep.mapping);

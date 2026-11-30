@@ -7,10 +7,12 @@ import { findBlock, extractParam } from './blocks.js';
 import { detectLanguage, commentLine, leadingWhitespace } from './util.js';
 import { emitSplice, emitStandalone, statusPhrase } from './emit.js';
 import { fieldRows } from './fieldtable.js';
-import { creditsText } from './registry.js';
+import { creditsText, copyNote, isUnverified } from './registry.js';
 
 export const MAX_INPUT_BYTES = 100 * 1024;
 export const MARKER = 'RESURRECT: no FoxAPIs equivalent';
+// For a mapping marked unverified: the code is not rewritten to an endpoint the published contract does not list.
+export const UNVERIFIED_MARKER = 'RESURRECT: the FoxAPIs replacement is unverified, so this call is left as it is';
 const SPLICEABLE = new Set(['js', 'ts', 'py', 'curl']);
 
 export function statusLabel(api) {
@@ -109,6 +111,15 @@ export function resurrect(input, { registry, catalog, language = 'auto' } = {}) 
       markUnmapped(edits, lines, findBlock(lines, m.line, lang).start, lang);
       continue;
     }
+    if (isUnverified(ep.mapping)) {
+      // Honest first: no rewrite to an endpoint that is not confirmed. The reason names no endpoint path.
+      const v = ep.mapping.verification;
+      entry.mapped = false;
+      entry.unverified = true;
+      result.unmapped.push({ api: api.id, endpoint: ep.id, reason: `The FoxAPIs replacement for this call is unverified (${v.note.replace(/^unverified:\s*/, '')}, checked ${v.checked_on}), so the code is left as it is.`, source: api.source.url });
+      markUnmapped(edits, lines, findBlock(lines, m.line, lang).start, lang, UNVERIFIED_MARKER);
+      continue;
+    }
 
     const block = findBlock(lines, m.line, lang);
     const blockText = lines.slice(block.start, block.end + 1).join('\n');
@@ -124,7 +135,7 @@ export function resurrect(input, { registry, catalog, language = 'auto' } = {}) 
     });
     for (const p of ep.mapping.paramNotes) result.changes.push(`${api.name} ${ep.name}: ${p.old} -> ${p.new} (${p.note})`);
     for (const r of fieldRows(ep)) if (r.rule === 'null') result.unfilled.push({ field: r.old, reason: r.note, api: api.id, endpoint: ep.id });
-    if (ep.mapping.result.kind !== 'old-shape') note(`${api.name} ${ep.name}: ${ep.mapping.result.rawNote}`);
+    if (ep.mapping.result.kind !== 'old-shape') note(`${api.name} ${ep.name}: ${copyNote(ep.mapping.result)}`);
     if (api.status !== 'ended') note(`${api.name}: ${statusLabel(api)}.`);
     for (const b of ep.mapping.body) {
       if (b.required && !inputs[b.inputs[0]]) note(`${api.name} ${ep.name}: FoxAPIs needs ${b.to}; the old call did not have it, so a TODO placeholder was inserted. ${b.todo}.`);
@@ -176,12 +187,12 @@ function helperInsertIndex(lines, lang) {
   return last + 1;
 }
 
-function markUnmapped(edits, lines, lineIdx, lang) {
+function markUnmapped(edits, lines, lineIdx, lang, marker = MARKER) {
   const prev = lineIdx > 0 ? lines[lineIdx - 1] : '';
-  if (prev.includes(MARKER)) return;
+  if (prev.includes(marker)) return;
   if (edits.has(lineIdx)) return;
   const indent = leadingWhitespace(lines[lineIdx]);
-  edits.set(lineIdx, { start: lineIdx, end: lineIdx, kind: 'marker', text: commentLine(lang, MARKER, indent) });
+  edits.set(lineIdx, { start: lineIdx, end: lineIdx, kind: 'marker', text: commentLine(lang, marker, indent) });
 }
 
 export { detectLanguage, statusPhrase };

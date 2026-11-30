@@ -68,3 +68,14 @@ export function creditsText(target, catalog) {
   if (hit && typeof hit.credits === 'number') return `${hit.credits} credits per call (catalog snapshot, ${hit.credits_source})`;
   return 'credits per call: see https://foxapis.com/pricing (not in the catalog snapshot)';
 }
+
+// The note a visitor sees for a mapping: the copy-safe pageNote when the registry has one (it names no data
+// vendor), otherwise rawNote. The registry keeps rawNote as its internal record.
+export function copyNote(result) {
+  return result.pageNote || result.rawNote;
+}
+
+// True when a mapping is marked unverified (its FoxAPIs endpoint is not in the published contract).
+export function isUnverified(mapping) {
+  return Boolean(mapping && mapping.verification && mapping.verification.status === 'unverified');
+}
