@@ -1,6 +1,14 @@
 // Model for the /dead/<id>/ pages: example calls, titles, notices and the engine check.
 // Pure functions. Nothing here reads a file; callers pass the registry and the catalog.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 import { resurrect } from '../src/resurrect.js';
+import { statusPhrase } from '../src/emit.js';
+import { loadData } from '../src/node.js';
+import { esc, rich, loadLinkCheck, loadSite, linkFlagMap, linkFlagParagraph } from './page-parts.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const LANGS = ['js', 'py', 'curl'];
 
@@ -106,4 +114,116 @@ export function assertDetected(registry, catalog) {
     }
   }
   return cases;
+}
+
+// ---- Page model and renderer (head, title, notices, status, source) ----
+
+const CSP = "default-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'";
+export const DISCLAIMER = 'Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.';
+const AMBIGUOUS = 'The same hosts are also used by a live product, so check that your code really calls the ended one.';
+
+// The unverified mark of the entry, or null. Today only Alexa carries one.
+function verificationOf(entry) {
+  for (const ep of entry.endpoints) if (ep.mapping && ep.mapping.verification) return { endpoint: ep.name, ...ep.mapping.verification };
+  return null;
+}
+
+// Everything the page shows, as plain data. Nothing here is written by hand per entry.
+export function pageModel(entry, { origin, linkCheck }) {
+  const flags = linkFlagMap(linkCheck);
+  return {
+    id: entry.id,
+    title: titleFor(entry),
+    description: entry.summary,
+    canonical: `${origin}/dead/${entry.id}/`,
+    statusWord: entry.status,
+    statusDate: entry.date || null,
+    statusText: statusPhrase(entry),
+    summary: entry.summary,
+    source: { url: entry.source.url, readOn: entry.source.read_on },
+    flag: flags.get(entry.id) || null,
+    ambiguous: entry.ambiguous === true,
+    partial: partialNotice(entry),
+    unverified: verificationOf(entry),
+  };
+}
+
+export function renderPage(entry, { origin, linkCheck }) {
+  const m = pageModel(entry, { origin, linkCheck });
+  const name = esc(entry.name);
+  const parts = [];
+  if (m.partial) {
+    parts.push(`<section class="dead-notice dead-partial" aria-labelledby="h-partial">
+<h2 id="h-partial">Partial replacement</h2>
+<p>The replacement does not give back everything the old call did. In the registry's own words:</p>
+<ul>
+${m.partial.map((i) => `<li><strong>${rich(i.endpoint)}</strong>: ${rich(i.text)}</li>`).join('\n')}
+</ul>
+</section>`);
+  }
+  if (m.unverified) {
+    const v = m.unverified;
+    parts.push(`<section class="dead-notice dead-unverified" aria-labelledby="h-unverified">
+<h2 id="h-unverified">Unverified</h2>
+<p>${rich(v.note)}. Checked ${esc(v.checked_on)} against <a href="${esc(v.source)}" target="_blank" rel="noopener noreferrer" title="Published FoxAPIs contract (opens in a new tab)" aria-label="Published FoxAPIs contract, opens in a new tab">the published contract</a>. The registry still lists the mapping, but it has not been confirmed, so do not treat it as working.</p>
+</section>`);
+  }
+  const flagHtml = m.flag ? `\n${linkFlagParagraph(entry, m.flag, linkCheck, 'dead-flag')}` : '';
+  const ambiguous = m.ambiguous ? `\n<p class="dead-warning">${esc(AMBIGUOUS)}</p>` : '';
+  parts.push(`<section aria-labelledby="h-status">
+<h2 id="h-status">What ended and when</h2>
+<p><span class="badge ${esc(m.statusWord)}">${esc(m.statusWord)}${m.statusDate ? ' ' + esc(m.statusDate) : ''}</span> ${name} ${esc(m.statusText)}.</p>
+<p class="dead-summary">${rich(m.summary)}</p>
+<p><a href="${esc(m.source.url)}" target="_blank" rel="noopener noreferrer" title="Source notice for ${name} (opens in a new tab)" aria-label="Source notice for ${name}, opens in a new tab">Source notice</a>, read ${esc(m.source.readOn)}.</p>${flagHtml}${ambiguous}
+</section>`);
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta name="referrer" content="no-referrer">
+<title>${esc(m.title)}</title>
+<meta name="description" content="${esc(m.description)}">
+<link rel="canonical" href="${esc(m.canonical)}">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content">Skip to the page</a>
+<header class="top">
+<h1>${esc(m.title)}</h1>
+<p class="lead"><a href="/" title="Back to the paste box" aria-label="Back to the paste box">Back to the paste box</a> or <a href="/graveyard" title="Back to the graveyard" aria-label="Back to the graveyard">back to the graveyard</a>.</p>
+</header>
+<main id="main-content">
+${parts.join('\n')}
+</main>
+<footer>
+<p class="disclaimer">${esc(DISCLAIMER)}</p>
+<p>Built for Kiroween 2026. Source and licence (MIT): <a href="https://github.com/OsakaSaul/scriptsold" target="_blank" rel="noopener noreferrer" title="Source code on GitHub (opens in a new tab)" aria-label="Source code on GitHub, opens in a new tab">github.com/OsakaSaul/scriptsold</a>.</p>
+</footer>
+</body>
+</html>
+`;
+}
+
+// Renders every page. With write: true, writes public/dead/<id>/index.html and removes
+// directories under public/dead/ that no entry owns. Returns Map id -> html.
+export function buildDeadPages({ write = true, registry, catalog, linkCheck, origin, outDir = join(root, 'public', 'dead') } = {}) {
+  if (!registry) ({ registry, catalog } = loadData());
+  if (linkCheck === undefined) linkCheck = loadLinkCheck();
+  if (!origin) origin = loadSite().origin;
+  assertDetected(registry, catalog);
+  const pages = new Map();
+  for (const entry of registry.apis) pages.set(entry.id, renderPage(entry, { origin, linkCheck }));
+  if (write) {
+    mkdirSync(outDir, { recursive: true });
+    for (const d of readdirSync(outDir, { withFileTypes: true })) {
+      if (d.isDirectory() && !pages.has(d.name)) rmSync(join(outDir, d.name), { recursive: true, force: true });
+    }
+    for (const [id, html] of pages) {
+      mkdirSync(join(outDir, id), { recursive: true });
+      writeFileSync(join(outDir, id, 'index.html'), html);
+    }
+  }
+  return pages;
 }
