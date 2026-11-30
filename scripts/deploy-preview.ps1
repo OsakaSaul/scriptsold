@@ -57,7 +57,8 @@ if (-not $env:CLOUDFLARE_ACCOUNT_ID) { $env:CLOUDFLARE_ACCOUNT_ID = $AccountId }
 # 3. Create the Pages project once (already exists is fine), then deploy public/.
 Write-Host "Creating Pages project '$Project' if it does not exist..."
 $create = (& npx wrangler pages project create $Project --production-branch main 2>&1 | Out-String)
-if ($LASTEXITCODE -ne 0 -and $create -notmatch 'already exists') {
+# The host may hard-wrap captured output in the middle of a word, so compare with whitespace removed.
+if ($LASTEXITCODE -ne 0 -and ($create -replace '\s','') -notmatch 'alreadyexists') {
   Write-Host $create
   throw 'project create failed'
 }

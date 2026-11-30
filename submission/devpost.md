@@ -39,6 +39,7 @@ A script worked for years. Then an API behind it was switched off. (Some APIs on
 - If there is no equivalent it says so, leaves your code alone and adds a marker comment. It never invents an endpoint, a parameter or a field.
 - The paste box runs entirely in the browser. Nothing you paste is sent anywhere, and tests check that the engine makes no network request.
 - A compatibility route (a Pages Function) answers the old Proxycurl person-profile and work-email requests in the old shape. `X-Resurrect-Sample: 1` returns a recorded sample without a key and labels it as a sample; fields FoxAPIs cannot fill come back as null with a reason.
+- A page for every dead API in the registry (22 at /dead/<id>/, all generated): what ended and when with the dated source, the old call, the revived code or the honest reason there is none, and which fields come back. The Proxycurl page has a button that fetches the recorded sample from the compat route; the other pages say why there is none. A sitemap lists all 25 pages.
 - Halloween look: a tombstone that goes from rest in peace to resurrected, in CSS only, with a reduced-motion version.
 
 ## How Kiro was used (honest version)
@@ -102,6 +103,7 @@ No account or key is needed to try the rewrite. Open the working app address (on
 
 To see the compatibility route answer without a key: curl -H "X-Resurrect-Sample: 1" "https://scriptsold.pages.dev/compat/proxycurl/api/v2/linkedin?url=https://www.linkedin.com/in/example". The body says `"sample": true`; it is a recorded sample, not live data.
 
+A dead-API page with a working sample button: https://scriptsold.com/dead/proxycurl/ (the same page is on https://scriptsold.pages.dev/dead/proxycurl/). The full list is on the graveyard page.
 Locally: npm test, then open public/index.html through any static server (npx serve public).
 
 ## Checks before submitting

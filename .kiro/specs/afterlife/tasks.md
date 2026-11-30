@@ -55,7 +55,7 @@ Order: Part A (all 22 pages), then Part B (two routes), then Part C (evidence). 
   - Add the dead pages to docs/accessibility.md "checked" list with the method and what was not checked.
   - _Requirements: 12.1, 13.4_
 
-- [ ] A9. Deploy Part A and check it live, then update the docs. **Safe stopping point.**
+- [x] A9. Deploy Part A and check it live, then update the docs. **Safe stopping point.**
   - `npm run deploy`. Then, on https://scriptsold.pages.dev and, reported separately and not assumed, on https://scriptsold.com: `/dead/proxycurl/` answers 200 and `/dead/proxycurl` answers a redirect to it; `/dead/alexa-awis/` answers 200; `/sitemap.xml` and `/robots.txt` answer 200 with sensible content types and 25 URLs; the Proxycurl try-it request (the same GET the button sends) returns 200 with `"sample":true`; the live-only and unrouted pages show their statements. Report the status codes.
   - Update README (pages, sitemap, the try-it box, the origin) and submission/devpost.md "What it does"; commit the deploy status lines separately, as before.
   - _Requirements: 1.1, 7.1, 8.1, 12.2_
