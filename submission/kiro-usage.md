@@ -84,7 +84,7 @@ Kiro's own logs and its installed code were read for this section (kiro.log and 
 - Left as recorded: fixtures/foxapis/enrich_person.sample.json (run.credits and credits_used are 100), the copy of it in src/compat/bundle-data.js, and the sample the compat route returns. That sample is labelled `"sample": true` and still reports `credits_used` 100, which is what the call cost when it was recorded. The README says so.
 - Date detail: the fixture says the sample was captured on 2026-11-22. The catalog snapshot that also showed 100 is dated 2026-11-23.
 - Lusha: the registry summary no longer says "It is still live today". It now says "The vendor's announced retirement date is 30 November 2026." Status (scheduled), date and source are unchanged.
-- Not changed, for the owner to decide: design.md still says the work-email call costs "100 credits on a match", and the pricing page lists Find Email at 10 credits.
+- Find Email: design.md said the work-email call costs "100 credits on a match", while the pricing page lists Find Email at 10 credits (read 2026-11-30). design.md was corrected to 10 in the Find Email price commit. The catalog snapshot holds no price for find_email (credits null), so the result page points to the pricing page and states no number; that was left as it was.
 ## The .kiro/logs files
 The files under `.kiro/logs/` are run logs written by the agent at the end of each run, from the commands it ran and their output. They are not chat exports and not Kiro-generated transcripts. The two PNG files are real browser renders of a test harness page at 360 px width; they are not screenshots of the Kiro window. A real chat export has to come from the Kiro IDE.
 
