@@ -67,6 +67,7 @@ Your brief asks for "<API name> shut down: working replacement" on every page. A
 2.2 THE SYSTEM SHALL use "shut down" only for entries with status `ended`, because the product rule is never to call something shut down unless its own vendor notice says so.
 2.3 WHEN any mapping on the page is Partial THE SYSTEM SHALL show a "Partial replacement" notice before the code, using the registry's own `rawNote` or `oldShapeNote` text, so that "working replacement" is never read as "complete".
 2.4 THE meta description SHALL be the entry's registry `summary`.
+2.5 WHEN a mapping carries `mapping.verification` (today only alexa-awis/url_info, "unverified: endpoint not in the published contract") THE SYSTEM SHALL show an Unverified notice before the code with the note, a link to `verification.source` and the `checked_on` date, so that no reader takes the replacement as confirmed.
 
 ## Requirement 3: What ended and when
 
@@ -143,7 +144,7 @@ Your brief asks for "<API name> shut down: working replacement" on every page. A
 
 ## Requirement 11: Facts, sources and copy
 
-11.1 EVERY statement about an entry's date, status, reason, endpoint, parameter or field SHALL come from a registry field, the catalog snapshot or data/link-check.json. A test SHALL fail when a page holds a date or an outbound link that is not in those files, the repository, or data/foxapis-links.json (plus the two fixed FoxAPIs pages for the free key and pricing).
+11.1 EVERY statement about an entry's date, status, reason, endpoint, parameter or field SHALL come from a registry field, the catalog snapshot or data/link-check.json. A test SHALL fail when a page holds a date or an outbound link that is not in those files, the repository, or data/foxapis-links.json (plus the two fixed FoxAPIs pages for the free key and pricing). Also allowed as sources: data/compat-routes.json (routes, and the `dropped` rows with their reason, source and date), data/site.json (the origin) and `mapping.verification.source` in the registry.
 11.2 NO price SHALL be typed anywhere (see 6.3, 6.4).
 11.3 EVERY page SHALL carry the exact disclaimer, no model or data vendor names, no performance figures, no claim that data comes from LinkedIn ("public sources" where needed), and plain spooky wording that never jokes about real people or companies.
 11.4 THE existing copy tests (forbidden words, no markdown bold, no underscores in visible copy, no inline script, a title and aria-label on every control and link) SHALL run on the new pages. Identifiers with underscores appear only inside code elements.
@@ -179,3 +180,4 @@ Your brief asks for "<API name> shut down: working replacement" on every page. A
 - **D6, samples.** Changed. The three new routes are live-only. They get sample mode later, after real responses are captured. Their pages say so plainly (7.6, 9.4).
 - **D7, asynchronous endpoints.** Open for the design stage, which reads the platform's documented limits first.
 - **Delivery order.** Part A (all 22 pages), then Part B (the three routes). If time runs short, Part B waits.
+- **G1, FoxAPIs contract check (2026-11-30).** Done against https://foxapis.com/openapi.json. Crunchbase and FullContact map to POST /v1/get_company_snapshot (asynchronous). The Alexa endpoint is not in the published contract, so its route is dropped. Its registry mapping stays, marked "unverified: endpoint not in the published contract", and its page says so (2.5).

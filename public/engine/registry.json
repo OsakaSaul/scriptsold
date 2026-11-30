@@ -655,6 +655,12 @@
           "pathPattern": "^/(api)?/?$",
           "oldPathStatus": "host and path as commonly called; the article does not print them",
           "mapping": {
+            "verification": {
+              "status": "unverified",
+              "note": "unverified: endpoint not in the published contract",
+              "source": "https://foxapis.com/openapi.json",
+              "checked_on": "2026-11-30"
+            },
             "foxapis": {
               "path": "/v1/brand/similarweb/domain",
               "method": "POST"

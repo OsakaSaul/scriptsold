@@ -1,0 +1,16 @@
+{
+  "about": "Which compat routes exist (functions/compat), and which candidates were dropped and why. A route's path is /compat + prefix + the registry oldPath. sample: true means a recorded real FoxAPIs response exists and the route answers X-Resurrect-Sample: 1 from it.",
+  "routes": [
+    { "apiId": "proxycurl", "endpointId": "person_profile", "prefix": "", "sample": true },
+    { "apiId": "proxycurl", "endpointId": "work_email", "prefix": "", "sample": true }
+  ],
+  "dropped": [
+    {
+      "apiId": "alexa-awis",
+      "endpointId": "url_info",
+      "reason": "FoxAPIs's published contract at https://foxapis.com/openapi.json does not list POST /v1/brand/similarweb/domain",
+      "source": "https://foxapis.com/openapi.json",
+      "checked_on": "2026-11-30"
+    }
+  ]
+}

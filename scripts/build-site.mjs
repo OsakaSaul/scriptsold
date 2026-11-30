@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+import { esc, rich, loadLinkCheck, linkFlagMap, linkFlagParagraph } from './page-parts.mjs';
 
 // Regenerates src/compat/bundle-data.js from the registry and fixtures.
 // Called by buildSite() so the Pages Function always has fresh data.
@@ -37,10 +38,7 @@ const root = join(here, '..');
 const pub = join(root, 'public');
 const ENGINE_FILES = ['util.js', 'redact.js', 'registry.js', 'detect.js', 'blocks.js', 'emit.js', 'fieldtable.js', 'resurrect.js'];
 
-export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-// Escapes text and puts identifiers that contain underscores into code elements.
-export const rich = (s) => esc(s).replace(/[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+/g, (m) => `<code>${m}</code>`);
+export { esc, rich, loadLinkCheck };
 
 // The page only needs the catalog rows the registry maps to (existence, status
 // and credits lookups). The full snapshot stays in data/ for the tests.
@@ -71,28 +69,15 @@ export function buildSite() {
   writeFileSync(join(pub, 'graveyard.html'), graveyardPage());
 }
 
-// The result of scripts/check-links.mjs --write, or null if it was never run.
-export function loadLinkCheck() {
-  const p = join(root, 'data', 'link-check.json');
-  return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null;
-}
-
-const LINK_FLAG = {
-  dead: (r) => `the page no longer answers (HTTP ${r.http})`,
-  unreachable: () => 'the page did not answer',
-  redirected: () => 'the address now shows a different page',
-  blocked: () => 'the site refuses automated checks, so the link was not confirmed',
-};
-
 export function graveyardPage(linkCheck = loadLinkCheck()) {
   const { registry } = loadData();
   // Only entries whose link did not come back clean get a flag. A flag never changes the claim above it.
-  const flags = new Map(((linkCheck && linkCheck.results) || []).filter((r) => LINK_FLAG[r.status]).map((r) => [r.id, r]));
+  const flags = linkFlagMap(linkCheck);
   const cards = registry.apis.map((api) => {
     const statusWord = api.status === 'ended' ? 'ended' : api.status === 'scheduled' ? 'scheduled' : 'moved';
     const dateText = api.date ? ` ${api.date}` : '';
     const flag = flags.get(api.id);
-    const flagHtml = flag ? `\n<p class="g-flag">Link check ${esc(linkCheck.checked_on)}: ${esc(LINK_FLAG[flag.status](flag))}. The notice was read on ${esc(api.source.read_on)}; what is stated above rests on that reading.</p>` : '';
+    const flagHtml = flag ? `\n${linkFlagParagraph(api, flag, linkCheck, 'g-flag')}` : '';
     return `<li class="g-card">
 <span class="nm">${esc(api.name)}</span>
 <span class="badge ${esc(statusWord)}">${esc(statusWord)}${esc(dateText)}</span>

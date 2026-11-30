@@ -8,7 +8,7 @@ Order: Part A (all 22 pages), then Part B (two routes), then Part C (evidence). 
 
 ## Part A: pages (22 pages, sitemap, try-it box)
 
-- [ ] A1. Data files and shared helpers, no change in behaviour
+- [x] A1. Data files and shared helpers, no change in behaviour
   - Add `data/site.json` (`{"origin": "https://scriptsold.com"}`) and `data/compat-routes.json` with two Proxycurl rows (person_profile and work_email, `prefix: ""`, `sample: true`) and a `dropped` list holding one row: alexa-awis/url_info, reason "FoxAPIs's published contract at https://foxapis.com/openapi.json does not list POST /v1/brand/similarweb/domain", source that address, checked 2026-11-30.
   - Move `esc`, `rich`, `loadLinkCheck` and the link-flag wording from scripts/build-site.mjs to `scripts/page-parts.mjs`; build-site.mjs imports them. The graveyard page output must stay byte-identical.
   - Test (tests/compat-routes-data.test.js): the origin is https with no trailing slash; every route row names a registry endpoint that has a mapping; every `sample: true` row has a recorded fixture; every `dropped` row names a registry endpoint with a mapping and has a source URL and a date; no endpoint is both routed and dropped.
