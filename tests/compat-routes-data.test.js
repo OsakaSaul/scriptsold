@@ -46,6 +46,8 @@ test('dropped rows are complete, exist in the registry and are not also routed',
   for (const d of routes.dropped) {
     assert.ok(endpoint(d.apiId, d.endpointId), `${d.apiId}/${d.endpointId} is not in the registry`);
     assert.ok(d.reason && d.reason.length > 10);
+    assert.ok(d.pageReason && d.pageReason.length > 10, 'a copy-safe reason for the page');
+    assert.ok(!/similarweb|\/v1\//i.test(d.pageReason), 'the page reason names no vendor and no endpoint path');
     assert.match(d.source, /^https:\/\//);
     assert.match(d.checked_on, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(!routes.routes.some((r) => r.apiId === d.apiId && r.endpointId === d.endpointId));

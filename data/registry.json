@@ -690,7 +690,8 @@
             ],
             "result": {
               "kind": "raw",
-              "rawNote": "PARTIAL. The FoxAPIs answer is SimilarWeb domain traffic and ranking data. It is a different ranking, not the old Alexa rank, and is returned unchanged; no field table is claimed.",
+              "pageNote": "PARTIAL. The FoxAPIs answer would be traffic and ranking data for a domain. It is a different ranking, not the old Alexa rank, and would be returned unchanged; no field table is claimed.",
+            "rawNote": "PARTIAL. The FoxAPIs answer is SimilarWeb domain traffic and ranking data. It is a different ranking, not the old Alexa rank, and is returned unchanged; no field table is claimed.",
               "fieldMap": []
             }
           }

@@ -157,3 +157,10 @@ test('adding or removing an entry adds or removes its page and nothing else chan
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('no dead page names the traffic-data vendor or the endpoint that is not in the contract', () => {
+  for (const [id, html] of built) {
+    assert.ok(!/similarweb/i.test(html), `${id} names the vendor`);
+    assert.ok(!html.includes('/v1/brand/'), `${id} shows the dropped path`);
+  }
+});

@@ -73,7 +73,7 @@ test('partialNotice: every mapped entry has one, unmapped entries have none, tex
     for (const item of n) {
       const ep = e.endpoints.find((x) => x.name === item.endpoint);
       const r = ep.mapping.result;
-      assert.ok([r.rawNote, r.oldShapeNote].includes(item.text) || /come back null/.test(item.text));
+      assert.ok([r.pageNote, r.rawNote, r.oldShapeNote].includes(item.text) || /come back null/.test(item.text));
     }
   }
 });

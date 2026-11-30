@@ -21,7 +21,7 @@
 <h2 id="h-partial">Partial replacement</h2>
 <p>The replacement does not give back everything the old call did. In the registry's own words:</p>
 <ul>
-<li><strong>UrlInfo and TopSites</strong>: PARTIAL. The FoxAPIs answer is SimilarWeb domain traffic and ranking data. It is a different ranking, not the old Alexa rank, and is returned unchanged; no field table is claimed.</li>
+<li><strong>UrlInfo and TopSites</strong>: PARTIAL. The FoxAPIs answer would be traffic and ranking data for a domain. It is a different ranking, not the old Alexa rank, and would be returned unchanged; no field table is claimed.</li>
 </ul>
 </section>
 <section class="dead-notice dead-unverified" aria-labelledby="h-unverified">
@@ -62,230 +62,21 @@
 <pre tabindex="0"><code>curl -X GET &quot;https://awis.amazonaws.com/api&quot;
 </code></pre>
 <h3>Revived code</h3>
-<p>Replaces the call with FoxAPIs <code>POST /v1/brand/similarweb/domain</code>. credits per call: see https://foxapis.com/pricing (not in the catalog snapshot). Unverified: see the notice at the top of the page. The key is read from the environment variable <code>FOXAPIS_KEY</code>.</p>
-<h4>Your example call, rewritten in place</h4>
-<p class="dead-label">JavaScript</p>
-<pre tabindex="0"><code>// RESURRECT: replaces the Alexa Web Information Service and Top Sites APIs &quot;UrlInfo and TopSites&quot; call (ended 2022-12-15). It now calls FoxAPIs POST /v1/brand/similarweb/domain.
-// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
-// PARTIAL. The FoxAPIs answer is SimilarWeb domain traffic and ranking data. It is a different ranking, not the old Alexa rank, and is returned unchanged; no field table is claimed.
-const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
-async function waitForJob(jobId, headers) {
-  for (let i = 0; i &lt; 90; i += 1) {
-    const res = await fetch(&quot;https://api.foxapis.com&quot; + &quot;/v1/jobs/&quot; + encodeURIComponent(jobId), { headers });
-    if (!res.ok) throw new Error(&quot;FoxAPIs job poll answered &quot; + res.status);
-    const job = await res.json();
-    if (job.status === &quot;done&quot;) return job;
-    if (job.status === &quot;failed&quot; || job.status === &quot;error&quot;) throw new Error(&quot;FoxAPIs job &quot; + job.status);
-    await new Promise((r) =&gt; setTimeout(r, 2000));
-  }
-  throw new Error(&quot;FoxAPIs job did not finish in time; poll &quot; + jobId + &quot; again later&quot;);
-}
-async function resurrectedUrlInfo({ domain } = {}) {
-  if (!domain) throw new Error(&quot;domain is required by FoxAPIs: the site domain you looked up (the old call carried it in the Url parameter)&quot;);
-  const key = process.env.FOXAPIS_KEY;
-  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
-  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
-  const body = {};
-  if (domain) body.domain = domain;
-  const res = await fetch(&quot;https://api.foxapis.com/v1/brand/similarweb/domain&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
-  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
-  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
-  const data = await res.json();
-  return data;
-}
-
-async function oldCall() {
-  // RESURRECT: FoxAPIs call (Alexa Web Information Service and Top Sites APIs UrlInfo and TopSites). The value is shaped like a fetch or axios response: .ok, .status, .data and await .json() work.
-  const _resurrected_1 = await resurrectedUrlInfo({
-    domain: undefined, // TODO: the site domain you looked up (the old call carried it in the Url parameter)
-  });
-  const res = _resurrected_1 !== null ? asResponse(_resurrected_1) : asResponse({ detail: &quot;No match found by FoxAPIs&quot; }, 404);
-  return res.json();
-}
-</code></pre>
-<p class="dead-label">Python</p>
-<pre tabindex="0"><code>import json
-import os
-import re
-import time
-import urllib.error
-import urllib.request
-
-# RESURRECT: replaces the Alexa Web Information Service and Top Sites APIs &quot;UrlInfo and TopSites&quot; call (ended 2022-12-15). It now calls FoxAPIs POST /v1/brand/similarweb/domain.
-# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
-# PARTIAL. The FoxAPIs answer is SimilarWeb domain traffic and ranking data. It is a different ranking, not the old Alexa rank, and is returned unchanged; no field table is claimed.
-
-
-class ResurrectedResponse:
-    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
-
-    def __init__(self, data, status_code=200):
-        self._data = data
-        self.status_code = status_code
-        self.ok = status_code &lt; 400
-        self.text = json.dumps(data)
-
-    def json(self):
-        return self._data
-
-    def raise_for_status(self):
-        if not self.ok:
-            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
-
-
-def _foxapis(method, path, headers, body=None):
-    data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            raw = r.read().decode() or &quot;null&quot;
-            return r.status, json.loads(raw)
-    except urllib.error.HTTPError as e:
-        return e.code, None
-
-
-def resurrected_url_info(domain=None):
-    if not domain:
-        raise ValueError(&quot;domain is required by FoxAPIs: the site domain you looked up (the old call carried it in the Url parameter)&quot;)
-    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
-    if not key:
-        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
-    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
-    body = {}
-    if domain:
-        body[&quot;domain&quot;] = domain
-    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/brand/similarweb/domain&quot;, headers, body)
-    if status in (401, 403):
-        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
-    if status &gt;= 400:
-        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
-    return data
-
-def old_call():
-    _resurrected_1 = resurrected_url_info(
-        domain=None,  # TODO: the site domain you looked up (the old call carried it in the Url parameter)
-    )
-    response = ResurrectedResponse(_resurrected_1, 200) if _resurrected_1 is not None else ResurrectedResponse({&quot;detail&quot;: &quot;No match found by FoxAPIs&quot;}, 404)
-    return response.json()
-</code></pre>
-<p class="dead-label">curl</p>
-<pre tabindex="0"><code># RESURRECT: replaces the Alexa Web Information Service and Top Sites APIs &quot;UrlInfo and TopSites&quot; call (ended 2022-12-15). It now calls FoxAPIs POST /v1/brand/similarweb/domain.
-# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
-curl -X POST https://api.foxapis.com/v1/brand/similarweb/domain \
-  -H &quot;Authorization: Bearer $FOXAPIS_KEY&quot; \
-  -H &quot;Content-Type: application/json&quot; \
-  -d '{&quot;domain&quot;:&quot;TODO: the site domain you looked up (the old call carried it in the Url parameter)&quot;}'
-</code></pre>
-<h4>Standalone code</h4>
-<p class="dead-label">JavaScript</p>
-<pre tabindex="0"><code>import { pathToFileURL } from &quot;node:url&quot;;
-
-// RESURRECT: replaces the Alexa Web Information Service and Top Sites APIs &quot;UrlInfo and TopSites&quot; call (ended 2022-12-15). It now calls FoxAPIs POST /v1/brand/similarweb/domain.
-// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
-// PARTIAL. The FoxAPIs answer is SimilarWeb domain traffic and ranking data. It is a different ranking, not the old Alexa rank, and is returned unchanged; no field table is claimed.
-const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
-export async function resurrectedUrlInfo({ domain } = {}) {
-  if (!domain) throw new Error(&quot;domain is required by FoxAPIs: the site domain you looked up (the old call carried it in the Url parameter)&quot;);
-  const key = process.env.FOXAPIS_KEY;
-  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
-  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
-  const body = {};
-  if (domain) body.domain = domain;
-  const res = await fetch(&quot;https://api.foxapis.com/v1/brand/similarweb/domain&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
-  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
-  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
-  const data = await res.json();
-  return data;
-}
-
-if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const arg = process.argv[2] ? JSON.parse(process.argv[2]) : {};
-  console.log(JSON.stringify(await resurrectedUrlInfo(arg), null, 2));
-}
-</code></pre>
-<p class="dead-label">Python</p>
-<pre tabindex="0"><code>import json
-import os
-import re
-import time
-import urllib.error
-import urllib.request
-
-# RESURRECT: replaces the Alexa Web Information Service and Top Sites APIs &quot;UrlInfo and TopSites&quot; call (ended 2022-12-15). It now calls FoxAPIs POST /v1/brand/similarweb/domain.
-# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
-# PARTIAL. The FoxAPIs answer is SimilarWeb domain traffic and ranking data. It is a different ranking, not the old Alexa rank, and is returned unchanged; no field table is claimed.
-
-
-class ResurrectedResponse:
-    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
-
-    def __init__(self, data, status_code=200):
-        self._data = data
-        self.status_code = status_code
-        self.ok = status_code &lt; 400
-        self.text = json.dumps(data)
-
-    def json(self):
-        return self._data
-
-    def raise_for_status(self):
-        if not self.ok:
-            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
-
-
-def _foxapis(method, path, headers, body=None):
-    data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            raw = r.read().decode() or &quot;null&quot;
-            return r.status, json.loads(raw)
-    except urllib.error.HTTPError as e:
-        return e.code, None
-
-
-def resurrected_url_info(domain=None):
-    if not domain:
-        raise ValueError(&quot;domain is required by FoxAPIs: the site domain you looked up (the old call carried it in the Url parameter)&quot;)
-    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
-    if not key:
-        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
-    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
-    body = {}
-    if domain:
-        body[&quot;domain&quot;] = domain
-    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/brand/similarweb/domain&quot;, headers, body)
-    if status in (401, 403):
-        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
-    if status &gt;= 400:
-        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
-    return data
-
-if __name__ == &quot;__main__&quot;:
-    import sys
-
-    arg = json.loads(sys.argv[1]) if len(sys.argv) &gt; 1 else {}
-    print(json.dumps(resurrected_url_info(**arg), indent=2))
-</code></pre>
-<h4>Notes from the rewrite engine</h4>
-<ul>
-<li>Alexa Web Information Service and Top Sites APIs UrlInfo and TopSites: PARTIAL. The FoxAPIs answer is SimilarWeb domain traffic and ranking data. It is a different ranking, not the old Alexa rank, and is returned unchanged; no field table is claimed.</li>
-<li>Alexa Web Information Service and Top Sites APIs UrlInfo and TopSites: FoxAPIs needs domain; the old call did not have it, so a TODO placeholder was inserted. the site domain you looked up (the old call carried it in the Url parameter).</li>
-</ul>
+<p>Not shown. The replacement endpoint is not confirmed (see the notice at the top of the page), so this page does not publish code that calls it.</p>
 </details>
 </section>
 <section aria-labelledby="h-fields">
 <h2 id="h-fields">Fields that come back, and fields that do not</h2>
 <h3>UrlInfo and TopSites</h3>
-<p>PARTIAL. The FoxAPIs answer is SimilarWeb domain traffic and ranking data. It is a different ranking, not the old Alexa rank, and is returned unchanged; no field table is claimed.</p>
+<p>PARTIAL. The FoxAPIs answer would be traffic and ranking data for a domain. It is a different ranking, not the old Alexa rank, and would be returned unchanged; no field table is claimed.</p>
 <p>No field table is claimed.</p>
-<p>Compat route: No compat route: FoxAPIs's published contract at https://foxapis.com/openapi.json does not list POST /v1/brand/similarweb/domain. Checked 2026-11-30, <a href="https://foxapis.com/openapi.json" target="_blank" rel="noopener noreferrer" title="Source for this reason (opens in a new tab)" aria-label="Source for this reason, opens in a new tab">source</a>.</p>
+<p>Compat route: No compat route: FoxAPIs's published contract at https://foxapis.com/openapi.json does not list the endpoint this call was mapped to. Checked 2026-11-30, <a href="https://foxapis.com/openapi.json" target="_blank" rel="noopener noreferrer" title="Source for this reason (opens in a new tab)" aria-label="Source for this reason, opens in a new tab">source</a>.</p>
 </section>
 <section aria-labelledby="h-try">
 <h2 id="h-try">Try it</h2>
 <p>There is no sample button on this page, because no compat route with a recorded sample exists for it.</p>
 <ul>
-<li><strong>UrlInfo and TopSites</strong>: No compat route: FoxAPIs's published contract at https://foxapis.com/openapi.json does not list POST /v1/brand/similarweb/domain. Checked 2026-11-30, <a href="https://foxapis.com/openapi.json" target="_blank" rel="noopener noreferrer" title="Source for this reason (opens in a new tab)" aria-label="Source for this reason, opens in a new tab">source</a>.</li>
+<li><strong>UrlInfo and TopSites</strong>: No compat route: FoxAPIs's published contract at https://foxapis.com/openapi.json does not list the endpoint this call was mapped to. Checked 2026-11-30, <a href="https://foxapis.com/openapi.json" target="_blank" rel="noopener noreferrer" title="Source for this reason (opens in a new tab)" aria-label="Source for this reason, opens in a new tab">source</a>.</li>
 </ul>
 </section>
 </main>

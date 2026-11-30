@@ -45,7 +45,7 @@ test('a field table equals fieldRows, with the counted line, when the old shape 
         else assert.ok(f.includes(`<code>${esc(r.new)}</code>`));
       }
     } else {
-      assert.ok(f.includes(rich(ep.mapping.result.rawNote)), `${ep.id} rawNote unchanged`);
+      assert.ok(f.includes(rich(ep.mapping.result.pageNote || ep.mapping.result.rawNote)), `${ep.id} note unchanged`);
       assert.ok(f.includes('<p>No field table is claimed.</p>'));
       assert.equal((f.match(/<tr><td>/g) || []).length, nulls.length, `${ep.id} shows exactly the null rows`);
       for (const r of nulls) assert.ok(f.includes(rich(r.note)));
@@ -99,7 +99,7 @@ test('the statement for every other entry matches the route table', () => {
       const r = routeFor(api, ep, routes);
       if (!ep.mapping) { assert.ok(section.includes(rich(ep.noEquivalentReason)), `${api.id}/${ep.id} reason`); continue; }
       if (r.kind === 'dropped') {
-        assert.ok(section.includes(rich(r.dropped.reason)));
+        assert.ok(section.includes(rich(r.dropped.pageReason || r.dropped.reason)));
         assert.ok(section.includes(r.dropped.checked_on));
         assert.ok(section.includes(`href="${r.dropped.source}"`));
       } else {
@@ -113,7 +113,7 @@ test('the statement for every other entry matches the route table', () => {
 test('the Alexa page carries the dropped reason, its source and its date', () => {
   const html = built.get('alexa-awis');
   const d = routes.dropped.find((x) => x.apiId === 'alexa-awis');
-  assert.ok(html.includes(rich(d.reason)));
+  assert.ok(html.includes(rich(d.pageReason)));
   assert.ok(html.includes(`Checked ${d.checked_on}`));
   assert.ok(html.includes(`href="${d.source}"`));
 });

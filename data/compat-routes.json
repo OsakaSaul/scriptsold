@@ -9,6 +9,7 @@
       "apiId": "alexa-awis",
       "endpointId": "url_info",
       "reason": "FoxAPIs's published contract at https://foxapis.com/openapi.json does not list POST /v1/brand/similarweb/domain",
+      "pageReason": "FoxAPIs's published contract at https://foxapis.com/openapi.json does not list the endpoint this call was mapped to",
       "source": "https://foxapis.com/openapi.json",
       "checked_on": "2026-11-30"
     }

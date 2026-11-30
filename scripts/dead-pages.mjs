@@ -87,7 +87,7 @@ export function partialNotice(entry) {
     const nulls = rows.filter((r) => r.rule === 'null').length;
     const oldShape = m.result.kind === 'old-shape';
     if (oldShape && nulls === 0) continue;
-    const text = m.result.rawNote || m.result.oldShapeNote
+    const text = m.result.pageNote || m.result.rawNote || m.result.oldShapeNote
       || `${nulls} of ${rows.length} old fields come back null because FoxAPIs has no value for them.`;
     items.push({ endpoint: ep.name, text });
   }
@@ -182,7 +182,10 @@ function endpointSection(entry, ep, open, ctx) {
 <p>${ep.oldPathStatus ? rich(ep.oldPathStatus) : PROVENANCE_NONE}</p>
 <h4>Example call built from the registry</h4>
 ${LANGS.map((l) => block(LANG_LABEL[l], exampleCall(entry, ep, l))).join('\n')}`);
-  if (ep.mapping) {
+  if (ep.mapping && ep.mapping.verification) {
+    out.push(`<h3>Revived code</h3>
+<p>Not shown. The replacement endpoint is not confirmed (see the notice at the top of the page), so this page does not publish code that calls it.</p>`);
+  } else if (ep.mapping) {
     const mp = ep.mapping;
     const snip = revived.js.snippets[0];
     const link = !mp.verification && (ctx.links.endpoints || []).find((e) => e.path === mp.foxapis.path);
@@ -222,7 +225,7 @@ function routeStatement(route) {
   if (route.kind === 'live-only') return `A compat route exists at <code>${esc(route.path)}</code>. It works only with your own FoxAPIs key and has no recorded sample yet.`;
   if (route.kind === 'dropped') {
     const d = route.dropped;
-    return `No compat route: ${rich(d.reason)}. Checked ${esc(d.checked_on)}, <a href="${esc(d.source)}" target="_blank" rel="noopener noreferrer" title="Source for this reason (opens in a new tab)" aria-label="Source for this reason, opens in a new tab">source</a>.`;
+    return `No compat route: ${rich(d.pageReason || d.reason)}. Checked ${esc(d.checked_on)}, <a href="${esc(d.source)}" target="_blank" rel="noopener noreferrer" title="Source for this reason (opens in a new tab)" aria-label="Source for this reason, opens in a new tab">source</a>.`;
   }
   return 'Mapped, but no compat route has been built.';
 }
@@ -244,7 +247,7 @@ ${list.map((r) => `<tr><td><code>${esc(r.old)}</code></td><td>${r.rule === 'null
     out.push(`<p>The old field names come back. ${rows.length - nulls.length} of ${rows.length} fields are filled from FoxAPIs and ${nulls.length} come back null, each with its reason below.</p>`);
     out.push(table(rows));
   } else {
-    out.push(`<p>${rich(m.result.rawNote)}</p>`);
+    out.push(`<p>${rich(m.result.pageNote || m.result.rawNote)}</p>`);
     out.push('<p>No field table is claimed.</p>');
     if (nulls.length) {
       out.push(`<p>The registry does list ${nulls.length} old fields that come back null:</p>`);

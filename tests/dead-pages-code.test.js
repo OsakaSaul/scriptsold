@@ -60,6 +60,13 @@ test('the code on every page is exactly what the engine returns', () => {
     const d = detailsOf(built.get(api.id), ep);
     const bl = blocks(d);
     const example = bl.filter((b, i) => i < 3);
+    if (ep.mapping && ep.mapping.verification) {
+      assert.equal(bl.length, 3, `${api.id}/${ep.id}: an unverified mapping shows the example call only`);
+      assert.ok(d.includes('Not shown. The replacement endpoint is not confirmed'));
+      assert.ok(!d.includes('FOXAPIS_KEY') && !/api\.foxapis\.com/.test(d));
+      assert.deepEqual(example.map((b) => b.text), LANGS.map((l) => exampleCall(api, ep, l)));
+      continue;
+    }
     assert.deepEqual(example.map((b) => b.text), LANGS.map((l) => exampleCall(api, ep, l)), `${api.id}/${ep.id} example calls`);
     const outs = LANGS.map((l) => resurrect(exampleCall(api, ep, l), { registry, catalog, language: l }));
     assert.deepEqual(bl.slice(3, 6).map((b) => b.text), outs.map((o) => o.code), `${api.id}/${ep.id} engine output`);
@@ -75,13 +82,13 @@ test('the code on every page is exactly what the engine returns', () => {
 
 test('mapped endpoints: credits line equals creditsText, key from FOXAPIS_KEY, verified link only when one exists', () => {
   const links = JSON.parse(JSON.stringify(data.registry && require_links()));
-  for (const { api, ep } of allEndpoints.filter((x) => x.ep.mapping)) {
+  for (const { api, ep } of allEndpoints.filter((x) => x.ep.mapping && !x.ep.mapping.verification)) {
     const d = detailsOf(built.get(api.id), ep);
     assert.ok(d.includes(esc(creditsText(ep.mapping.foxapis, catalog))), `${api.id}/${ep.id} credits`);
     assert.ok(d.includes('FOXAPIS_KEY'));
     const hit = links.endpoints.find((e) => e.path === ep.mapping.foxapis.path);
     const anchor = /href="https:\/\/foxapis\.com\//.test(d);
-    assert.equal(anchor, Boolean(hit) && !ep.mapping.verification, `${api.id}/${ep.id} link`);
+    assert.equal(anchor, Boolean(hit), `${api.id}/${ep.id} link`);
     if (anchor) assert.ok(d.includes(`href="${esc(hit.url)}"`));
   }
 });
