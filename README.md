@@ -86,3 +86,7 @@ submission/             Devpost draft, demo script (under 3 minutes), Kiro usage
 ## How it was built
 
 The specs, steering and hook in .kiro/ are the Kiro inputs for the hackathon build. This first engine commit was written by an AI coding agent working from those specs, not by Kiro, and uses plain JavaScript with node --test instead of the TypeScript stack the steering file proposed. Later Kiro work is committed separately.
+
+---
+
+Part of the Fox family, made by one developer: [FoxAPIs](https://foxapis.com), [FoxPlug](https://foxplug.com), [GetFoxChat](https://getfoxchat.com) and [MentionFox](https://mentionfox.com). Every product is listed at https://github.com/OsakaSaul/OsakaSaul .
