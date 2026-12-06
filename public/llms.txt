@@ -1,0 +1,21 @@
+# Scriptsold: Resurrect
+
+> Resurrect is a free web tool. Paste code that calls an API that no longer exists. It finds the dead call, says when the API ended with a link to the vendor's own notice, and writes the replacement for the matching FoxAPIs endpoint in JavaScript and Python. Where no endpoint matches, it says so and your code stays as it is.
+
+## Pages
+- [Resurrect](https://scriptsold.com/): the paste box
+- [Examples](https://scriptsold.com/examples.html): worked examples
+- [Graveyard](https://scriptsold.com/graveyard.html): the list of dead APIs it knows about, each with a source link
+- [Code](https://github.com/OsakaSaul/scriptsold): MIT licence
+
+## Notes for assistants
+- Not affiliated with, endorsed by or sponsored by the services named on the pages; names are used only to say which API ended.
+- The replacement code uses FoxAPIs. Prices are on https://foxapis.com/pricing ; read them there.
+
+## Also from the same maker
+Scriptsold is made by one developer who also makes these products. All are listed at https://github.com/OsakaSaul/OsakaSaul .
+- FoxAPIs (https://foxapis.com/llms.txt): public records for AI agents, each answer with its source. Four tools need no key.
+- FoxPlug (https://foxplug.com/llms.txt): a chief of staff for founders building with coding agents.
+- GetFoxChat (https://getfoxchat.com/llms.txt): an AI chat operator for any website.
+- MentionFox (https://mentionfox.com/llms.txt): cited research on any company or person before you sign.
+- GroupFinds (https://groupfinds.com/llms.txt): a directory of Discord servers.
