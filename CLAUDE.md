@@ -20,3 +20,8 @@ mentionfox.com (MentionFox), foxplug.com (FoxPlug), getfoxchat.com (GetFoxChat, 
 - Database: none; its data are files in data/ (registry.json, catalog.snapshot.json).
 - Deploy: `npm run deploy` (scripts/deploy-preview.ps1: tests, build, wrangler pages deploy; wrangler must be logged in). Mail goes through Amazon SES.
 - Status: live since 2026-11-30; answered 200 on 2026-12-07.
+
+## CC QUEUE: STOP WHEN EMPTY (Saul 2026-12-08, T4063; every repo)
+When no claimable row exists (status queued, created_at <= now), write nothing, say QUEUE EMPTY - STOPPED in one line, and stop.
+Do not poll, sleep, or schedule re-checks. Saul or Claude restarts you. Dated future rows are not a reason to wait.
+Why: idle windows were spending weekly usage by re-checking an empty queue every few minutes.
