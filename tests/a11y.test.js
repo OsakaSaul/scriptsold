@@ -117,8 +117,9 @@ test('every page has a language, a skip link that points at an existing id, and 
     assert.ok(skip, `${f}: no skip link`);
     assert.ok(new RegExp(`id="${skip[1]}"`).test(html), `${f}: skip target #${skip[1]} does not exist`);
     // the skip link is the first focusable thing in the page
-    const firstFocusable = html.slice(html.indexOf('<body>')).search(/<(a|button|input|select|textarea)\b/);
-    assert.equal(html.slice(html.indexOf('<body>')).slice(firstFocusable).startsWith('<a class="skip"'), true, `${f}: skip link is not first`);
+    const body = html.slice(html.search(/<body[\s>]/));
+    const firstFocusable = body.search(/<(a|button|input|select|textarea)\b/);
+    assert.equal(body.slice(firstFocusable).startsWith('<a class="skip"'), true, `${f}: skip link is not first`);
   }
 });
 

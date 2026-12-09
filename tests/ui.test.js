@@ -88,11 +88,23 @@ test('an ended API with no FoxAPIs equivalent shows no FoxAPIs link and says so'
   assert.ok(vendor.length >= 1 && vendor.every((a) => a.attrs.target === '_blank'));
 });
 
-test('the graveyard list is built from the registry, one entry per API, each with its vendor notice', async () => {
+test('the graveyard list is built from the registry, one row per API; More opens its vendor notice, source and replacement', async () => {
   const { get } = await boot();
   const registry = JSON.parse(readFileSync(join(root, 'data', 'registry.json'), 'utf8'));
   const items = get('yard-list').all((n) => n.tag === 'li');
   assert.equal(items.length, registry.apis.length);
-  const links = get('yard-list').all((n) => n.tag === 'a').map((a) => a.attrs.href);
-  for (const a of registry.apis) assert.ok(links.includes(a.source.url));
+  // T3538: the row holds the name, the status and a More button, and no notice line of its own
+  assert.equal(get('yard-list').all((n) => n.tag === 'a').length, 0);
+  const buttons = get('yard-list').all((n) => n.tag === 'button');
+  assert.equal(buttons.length, registry.apis.length);
+  registry.apis.forEach((a, i) => {
+    buttons[i].click();
+    const dlg = get('yard-dlg');
+    assert.equal(dlg.attrs.open, '', `${a.id}: the detail did not open`);
+    const hrefs = dlg.all((n) => n.tag === 'a').map((x) => x.attrs.href);
+    assert.ok(hrefs.includes(a.source.url), `${a.id}: no source link`);
+    assert.ok(hrefs.includes(`/dead/${a.id}/`), `${a.id}: no link to its page`);
+    assert.ok(dlg.textContent.includes(a.summary), `${a.id}: no vendor notice text`);
+    assert.match(dlg.textContent, /Replacement: (working replacement|replacement unverified|no FoxAPIs equivalent)\./);
+  });
 });

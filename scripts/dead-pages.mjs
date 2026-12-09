@@ -65,11 +65,15 @@ const isUnverified = (entry) => {
   return mapped.length > 0 && mapped.every((e) => e.mapping.verification && e.mapping.verification.status === 'unverified');
 };
 
+// The replacement in three words, as the page title says it (also the graveyard's More detail, T3538).
+export function replacementWord(entry) {
+  return !isMapped(entry) ? 'no FoxAPIs equivalent' : isUnverified(entry) ? 'replacement unverified' : 'working replacement';
+}
+
 // Page title and heading (requirement 2). "shut down" only for ended entries.
 export function titleFor(entry) {
   const name = entry.name;
-  const mapped = isMapped(entry);
-  const tail = !mapped ? 'no FoxAPIs equivalent' : isUnverified(entry) ? 'replacement unverified' : 'working replacement';
+  const tail = replacementWord(entry);
   if (entry.status === 'ended') return `${name} shut down: ${tail}`;
   if (entry.status === 'scheduled') return `${name} ending ${entry.date}: ${tail}`;
   if (entry.status === 'moved') return `${name} moved: ${tail}`;

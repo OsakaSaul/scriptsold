@@ -9,6 +9,7 @@
 <meta name="description" content="Paste code that calls a shut-down API. See which dead API it calls, get replacement code in JavaScript and Python, and a plain list of what cannot be filled. It runs in your browser.">
 <link rel="canonical" href="https://scriptsold.com/">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="dense.css">
 <script src="/video-gate.js"></script>
 </head>
 <body>
@@ -90,10 +91,11 @@
     </ol>
   </section>
 
-  <section aria-labelledby="yard-h" class="yard">
+  <section aria-labelledby="yard-h" class="yard dense">
     <h2 id="yard-h">The graveyard</h2>
-    <p class="small">Every entry carries the date and the vendor's own notice. The status words are exact: ended, scheduled (still live, end date announced) and moved (no end date published, never called shut down). <a href="graveyard.html" title="See the full graveyard page with one tombstone per API" aria-label="See the full graveyard page with one tombstone per API">See the full graveyard page</a>.</p>
-    <ul id="yard-list" class="yard-list"><li>Loading the list of dead and ending APIs...</li></ul>
+    <p class="small">Every entry carries the date and the vendor's own notice. The status words are exact: ended, scheduled (still live, end date announced) and moved (no end date published, never called shut down). <a href="graveyard.html" title="See the full graveyard page, one row per API" aria-label="See the full graveyard page, one row per API">See the full graveyard page</a>.</p>
+    <ul id="yard-list" class="rows" aria-label="Dead and ending APIs"><li>Loading the list of dead and ending APIs...</li></ul>
+    <dialog id="yard-dlg" class="dense" aria-labelledby="yard-dlg-h"></dialog>
     <noscript><p>The list and the paste box need JavaScript, because the rewrite runs in your browser. <a href="graveyard.html" title="The graveyard page, no JavaScript needed" aria-label="The graveyard page, no JavaScript needed">The graveyard page</a> does not need JavaScript.</p></noscript>
   </section>
 

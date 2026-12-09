@@ -207,8 +207,10 @@ test('visible text of a control is part of its accessible name', () => {
   }
 });
 
-test('controls the script creates all go through btn() or extLink(), which set a title and an aria-label', () => {
-  assert.ok(!/el\('(button|a|select|textarea|input)'/.test(appJs.replace(/function (btn|extLink)[\s\S]*?\n}\n/g, '')), 'a control is built without btn() or extLink()');
+test('controls the script creates all go through btn(), extLink() or intLink(), which set a title and an aria-label', () => {
+  assert.ok(!/el\('(button|a|select|textarea|input)'/.test(appJs.replace(/function (btn|extLink|intLink)[\s\S]*?\n}\n/g, '')), 'a control is built without btn(), extLink() or intLink()');
+  const intFn = appJs.match(/function intLink\([\s\S]*?\n}\n/)[0];
+  assert.ok(/title: tip/.test(intFn) && /'aria-label': tip/.test(intFn));
   const btnFn = appJs.match(/function btn\([\s\S]*?\n}\n/)[0];
   assert.ok(btnFn.includes('title:') && btnFn.includes("'aria-label'"));
   const linkFn = appJs.match(/function extLink\([\s\S]*?\n}\n/)[0];

@@ -1,0 +1,82 @@
+/* dense.css v0.1 (T3538, 2026-12-09): the graveyard as a reference list, in the style of watch.scriptsold.com
+   (Sunset Watch). The tokens are copied from its stylesheet: a separate site cannot be loaded here (the page
+   policy allows styles from this site only). Neutral page, one sans face, one mono face for dates, colour only
+   for status (ended red, scheduled amber, moved blue). No gradients, no glows, no shadows, no motion.
+   Scoped to .dense: the /graveyard page (body.dense) and the home page's graveyard section (section.dense).
+   tests/dense.test.js checks the contrast of every pair in both themes. */
+.dense {
+  --d-bg: #ffffff;
+  --d-fg: #1f2328;
+  --d-muted: #59636e;
+  --d-line: #d1d9e0;
+  --d-hover: #f6f8fa;
+  --d-focus: #1f2328;
+  --d-red: #cf222e;
+  --d-amber: #9a6700;
+  --d-blue: #0969da;
+  --d-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --d-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  background: var(--d-bg);
+  color: var(--d-fg);
+  font: 14px/1.45 var(--d-sans);
+  text-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  .dense {
+    --d-bg: #0d1117;
+    --d-fg: #e6edf3;
+    --d-muted: #9198a1;
+    --d-line: #30363d;
+    --d-hover: #161b22;
+    --d-focus: #e6edf3;
+    --d-red: #ff7b72;
+    --d-amber: #d29922;
+    --d-blue: #58a6ff;
+  }
+}
+body.dense { margin: 0; overflow-wrap: break-word; color-scheme: light dark; }
+.dense * { box-sizing: border-box; }
+.dense a { color: var(--d-fg); text-underline-offset: 2px; }
+.dense a:hover { color: var(--d-muted); }
+.dense :focus-visible { outline: 2px solid var(--d-focus); outline-offset: 2px; }
+.dense code, .dense .d { font-family: var(--d-mono); font-size: 12.5px; }
+.dense .skip { position: absolute; left: -999px; top: 0; }
+.dense .skip:focus { left: 8px; top: 8px; background: var(--d-bg); color: var(--d-fg); padding: 6px 10px; border: 1px solid var(--d-fg); z-index: 20; }
+body.dense header.top, body.dense main, body.dense footer { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+body.dense header.top { border-bottom: 1px solid var(--d-line); padding-top: 16px; padding-bottom: 12px; }
+body.dense h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; color: var(--d-fg); letter-spacing: 0; text-shadow: none; }
+body.dense .lead { color: var(--d-muted); margin: 0; max-width: 90ch; font-size: 13px; }
+body.dense footer { color: var(--d-muted); font-size: 12.5px; border-top: 1px solid var(--d-line); margin-top: 24px; padding-top: 12px; padding-bottom: 24px; }
+html.video-pending body.dense { visibility: hidden; }
+/* the home page section keeps its own place in the page, as a plain panel */
+section.dense { border: 1px solid var(--d-line); border-radius: 6px; padding: 12px 16px; }
+section.dense h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px; color: var(--d-fg); letter-spacing: 0; text-shadow: none; }
+section.dense .small { color: var(--d-muted); font-size: 13px; margin: 0; }
+/* rows: name | status dot + date | More */
+.dense .rows { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--d-line); }
+.dense .rows > li { display: grid; grid-template-columns: minmax(0, 1fr) 17ch 4.5em; gap: 4px 12px; align-items: center; padding: 5px 4px; border-bottom: 1px solid var(--d-line); min-height: 32px; }
+.dense .rows > li:hover { background: var(--d-hover); }
+.dense .rows .nm { font-weight: 600; overflow-wrap: anywhere; }
+.dense .rows .st { white-space: nowrap; color: var(--d-muted); font-size: 13px; }
+.dense .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--d-muted); }
+.dense .dot.ended { background: var(--d-red); }
+.dense .dot.scheduled { background: var(--d-amber); }
+.dense .dot.moved { background: var(--d-blue); }
+.dense .rows .flag { color: var(--d-amber); font-weight: 600; margin-left: 4px; }
+.dense .more { justify-self: end; font: inherit; font-size: 13px; line-height: 18px; padding: 2px 10px; border-radius: 4px; border: 1px solid var(--d-line); background: transparent; color: var(--d-fg); cursor: pointer; text-decoration: none; }
+.dense .more:hover { background: var(--d-hover); color: var(--d-fg); }
+/* the home page's site-wide button rule (44 px, orange, bold) must not reach these: 26 px keeps a 24 px target */
+.dense button.more { min-height: 26px; font: 400 13px/18px var(--d-sans); border: 1px solid var(--d-line); background: transparent; color: var(--d-fg); filter: none; }
+/* the detail opened by More */
+dialog.dense { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; border: 1px solid var(--d-line); border-radius: 6px; padding: 16px; }
+dialog.dense::backdrop { background: rgba(0, 0, 0, 0.45); }
+dialog.dense h3 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+dialog.dense p { margin: 8px 0 0; }
+dialog.dense .lbl { color: var(--d-muted); }
+dialog.dense .g-flag { color: var(--d-amber); }
+dialog.dense .close { margin-top: 14px; }
+@media (max-width: 560px) {
+  .dense .rows > li { grid-template-columns: minmax(0, 1fr) 4.5em; }
+  .dense .rows .st { grid-column: 1; grid-row: 2; }
+  .dense .rows .more { grid-column: 2; grid-row: 1 / span 2; }
+}

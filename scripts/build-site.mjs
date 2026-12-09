@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { buildDeadPages } from './dead-pages.mjs';
+import { buildDeadPages, replacementWord } from './dead-pages.mjs';
 import { sitemapXml, robotsTxt } from './sitemap.mjs';
 import { esc, rich, loadLinkCheck, loadSite, linkFlagMap, linkFlagParagraph, signupParagraph } from './page-parts.mjs';
 
@@ -153,21 +153,32 @@ ${items.join('\n')}
 
 export function graveyardPage(linkCheck = loadLinkCheck()) {
   const { registry } = loadData();
+  // T3538: one row per API (name | status dot and date | More). More opens the detail (the vendor's notice, its
+  // source, the replacement) in a dialog; with no script it is a plain link to the API's own page.
   // Only entries whose link did not come back clean get a flag. A flag never changes the claim above it.
   const flags = linkFlagMap(linkCheck);
-  const cards = registry.apis.map((api) => {
+  const rows = [];
+  const dialogs = [];
+  for (const api of registry.apis) {
     const statusWord = api.status === 'ended' ? 'ended' : api.status === 'scheduled' ? 'scheduled' : 'moved';
-    const dateText = api.date ? ` ${api.date}` : '';
+    const dateText = api.date ? ` <span class="d">${esc(api.date)}</span>` : '';
     const flag = flags.get(api.id);
-    const flagHtml = flag ? `\n${linkFlagParagraph(api, flag, linkCheck, 'g-flag')}` : '';
-    return `<li class="g-card">
+    const flagHtml = flag ? '\n' + linkFlagParagraph(api, flag, linkCheck, 'g-flag') : '';
+    const flagMark = flag ? ' <span class="flag" title="The vendor notice link did not answer cleanly at the last check">link</span>' : '';
+    rows.push(`<li>
 <span class="nm">${esc(api.name)}</span>
-<span class="badge ${esc(statusWord)}">${esc(statusWord)}${esc(dateText)}</span>
-<p class="g-summary">${rich(api.summary)}</p>
-<a href="${esc(api.source.url)}" target="_blank" rel="noopener noreferrer" title="Vendor notice for ${esc(api.name)} (opens in a new tab)" aria-label="Vendor notice for ${esc(api.name)}, opens in a new tab">Source notice, read ${esc(api.source.read_on)}</a>${flagHtml}
-<p class="g-more"><a href="/dead/${esc(api.id)}/" title="The page for ${esc(api.name)}: what ended, the old call, the revived code" aria-label="The page for ${esc(api.name)}: what ended, the old call, the revived code">Read the page for ${esc(api.name)}</a></p>
-</li>`;
-  });
+<span class="st"><span class="dot ${esc(statusWord)}" aria-hidden="true"></span>${esc(statusWord)}${dateText}${flagMark}</span>
+<a class="more g-more" href="/dead/${esc(api.id)}/" title="More on ${esc(api.name)}: the vendor notice, its source and the replacement" aria-label="More on ${esc(api.name)}" data-dlg="g-${esc(api.id)}">More</a>
+</li>`);
+    dialogs.push(`<dialog class="dense" id="g-${esc(api.id)}" aria-labelledby="g-${esc(api.id)}-h">
+<h3 id="g-${esc(api.id)}-h">${esc(api.name)}</h3>
+<p><span class="dot ${esc(statusWord)}" aria-hidden="true"></span>${esc(statusWord)}${dateText}</p>
+<p><span class="lbl">Vendor notice:</span> ${rich(api.summary)}</p>
+<p><span class="lbl">Source:</span> <a href="${esc(api.source.url)}" target="_blank" rel="noopener noreferrer" title="Vendor notice for ${esc(api.name)} (opens in a new tab)" aria-label="Vendor notice for ${esc(api.name)}, opens in a new tab">the vendor's page</a>, read ${esc(api.source.read_on)}</p>${flagHtml}
+<p><span class="lbl">Replacement:</span> ${esc(replacementWord(api))}. <a href="/dead/${esc(api.id)}/" title="The page for ${esc(api.name)}: what ended, the old call, the revived code" aria-label="The page for ${esc(api.name)}: what ended, the old call, the revived code">Read the page for ${esc(api.name)}</a></p>
+<p><button type="button" class="more close" data-close title="Close this detail" aria-label="Close the detail for ${esc(api.name)}">Close</button></p>
+</dialog>`);
+  }
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -177,25 +188,27 @@ export function graveyardPage(linkCheck = loadLinkCheck()) {
 <title>Resurrect: the graveyard</title>
 <meta name="description" content="Every dead and ending API tracked by Resurrect. Each entry carries a dated shutdown notice from the vendor.">
 <link rel="canonical" href="${esc(loadSite().origin)}/graveyard">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="/dense.css">
 <script src="/video-gate.js"></script>
 </head>
-<body>
+<body class="dense">
 <a class="skip" href="#main-content" title="Skip to the list of APIs" aria-label="Skip to the list of APIs">Skip to the list</a>
 <header class="top">
 <h1>The graveyard</h1>
 <p class="lead">Every API tracked here carries a dated notice from the vendor. Status words are exact: ended (shut down), scheduled (still live, end date announced), moved (no end date published, never called shut down). <a href="index.html" title="Back to the paste box" aria-label="Back to the paste box">Back to the paste box</a>.</p>
 </header>
 <main id="main-content">
-<ul class="g-list" aria-label="Dead and ending APIs">
-${cards.join('\n')}
+<ul class="rows g-list" aria-label="Dead and ending APIs">
+${rows.join('\n')}
 </ul>
+${dialogs.join('\n')}
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.</p>
 <p>Built for Kiroween 2026. Source and licence (MIT): <a href="https://github.com/OsakaSaul/scriptsold" target="_blank" rel="noopener noreferrer" title="Source code on GitHub (opens in a new tab)" aria-label="Source code on GitHub, opens in a new tab">github.com/OsakaSaul/scriptsold</a>.</p>
 </footer>
 <script type="module" src="/video-page.js"></script>
+<script type="module" src="/graveyard.js"></script>
 </body>
 </html>
 `;

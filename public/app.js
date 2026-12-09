@@ -61,6 +61,11 @@ function btn(label, tip, { name, ...attrs } = {}) {
   return el('button', { type: 'button', title: tip, 'aria-label': name || tip, ...attrs }, label);
 }
 
+// A link to a page of this site (same tab), with a title and an aria-label like the others (T3538).
+function intLink(href, text, tip) {
+  return el('a', { href, title: tip, 'aria-label': tip }, text);
+}
+
 function extLink(url, text, tip) {
   return el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', title: `${tip} (opens in a new tab)`, 'aria-label': `${tip}, opens in a new tab` }, text);
 }
@@ -85,11 +90,47 @@ function yard() {
   const list = $('yard-list');
   if (!list) return;
   list.replaceChildren();
+  // T3538: one row per API (name | status dot and date | More); More opens the vendor notice, its source and the
+  // replacement in the dialog #yard-dlg.
   for (const a of registry.apis) {
-    const when = a.status === 'ended' ? `ended ${a.date}` : a.status === 'scheduled' ? `ending ${a.date}` : 'no end date published';
-    list.append(el('li', {}, el('span', { class: 'nm' }, a.name), el('span', { class: `badge ${a.status}` }, a.status), `${when}. `, extLink(a.source.url, 'Vendor notice', `Vendor notice for ${a.name}`)));
+    const more = btn('More', `More on ${a.name}: the vendor notice, its source and the replacement`, { name: `More on ${a.name}`, class: 'more', 'aria-haspopup': 'dialog' });
+    more.addEventListener('click', () => yardDetail(a, more));
+    list.append(el('li', {}, el('span', { class: 'nm' }, a.name), statusLine(a), more));
   }
   if (video) maskTree(list);
+}
+
+function statusLine(a) {
+  const s = el('span', { class: 'st' }, el('span', { class: `dot ${a.status}`, 'aria-hidden': 'true' }), a.status);
+  if (a.date) s.append(' ', el('span', { class: 'd' }, a.date));
+  return s;
+}
+
+// The replacement in three words, as the API's own page title says it (scripts/dead-pages.mjs replacementWord).
+function replacementWord(a) {
+  const mapped = a.endpoints.filter((e) => e.mapping);
+  if (!mapped.length) return 'no FoxAPIs equivalent';
+  return mapped.every((e) => e.mapping.verification && e.mapping.verification.status === 'unverified') ? 'replacement unverified' : 'working replacement';
+}
+
+function yardDetail(a, opener) {
+  const d = $('yard-dlg');
+  if (!d) return;
+  const close = btn('Close', 'Close this detail', { name: `Close the detail for ${a.name}`, class: 'more close' });
+  close.addEventListener('click', () => { d.close(); if (opener.focus) opener.focus(); });
+  const page = intLink(`/dead/${a.id}/`, `Read the page for ${a.name}`, `The page for ${a.name}: what ended, the old call, the revived code`);
+  d.replaceChildren(
+    el('h3', { id: 'yard-dlg-h' }, a.name),
+    el('p', {}, statusLine(a)),
+    el('p', {}, el('span', { class: 'lbl' }, 'Vendor notice: '), a.summary),
+    el('p', {}, el('span', { class: 'lbl' }, 'Source: '), extLink(a.source.url, "the vendor's page", `Vendor notice for ${a.name}`), `, read ${a.source.read_on}`),
+    el('p', {}, el('span', { class: 'lbl' }, 'Replacement: '), `${replacementWord(a)}. `, page),
+    el('p', {}, close),
+  );
+  if (video) maskTree(d);
+  if (typeof d.showModal === 'function') d.showModal();
+  else d.setAttribute('open', '');
+  close.focus();
 }
 
 function card(m, reduced) {

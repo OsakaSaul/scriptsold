@@ -83,7 +83,7 @@ test('every entry is linked from the graveyard, and every dead page links back t
   }
 });
 
-test('every graveyard card has its page link line', () => {
+test('every graveyard row has its More link to the page (T3538: rows, not cards)', () => {
   const g = read('public', 'graveyard.html');
-  assert.equal((g.match(/class="g-more"/g) || []).length, registry.apis.length);
+  assert.equal((g.match(/class="more g-more"/g) || []).length, registry.apis.length);
 });
