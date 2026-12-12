@@ -1,6 +1,6 @@
 {
   "name": "scriptsold",
-  "version": "0.1.1",
+  "version": "0.1.0",
   "description": "Resurrect: paste code that calls a dead API, get drop-in FoxAPIs code in JavaScript and Python, plus an honest field-mapping table.",
   "type": "module",
   "license": "MIT",

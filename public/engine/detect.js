@@ -2,15 +2,6 @@
 // SDK import. Pure function; works on any language because it reads URLs.
 // Also detects URLs assembled from string variables in the same file (JS/Python).
 
-// T9815b (2026-12-11): an SDK pattern is code, so it matches case-sensitively, and a from/import pattern only at a
-// statement start when it names a bare module (Python `from x` / `import x`); quoted JS forms (`from 'x'`) stay as they are.
-// Before, prose such as "Moving from Proxycurl" matched `from\s+proxycurl` and was reported as a call.
-const SDK_RE = new Map();
-function sdkPattern(p) {
-  if (!SDK_RE.has(p)) SDK_RE.set(p, /^(from|import)\\s\+\w/.test(p) ? new RegExp('(?:^|[;{])\\s*' + p) : new RegExp(p));
-  return SDK_RE.get(p);
-}
-
 const URL_RE = /(?:https?:\/\/)?((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})((?:\/[^\s'"`)<>\\]*)?)/g;
 
 // Matches a string-literal variable assignment that might hold a host or URL.
@@ -85,7 +76,7 @@ export function detect(code, registry) {
       }
       // SDK imports
       for (const p of api.sdk || []) {
-        if (sdkPattern(p).test(line)) {
+        if (new RegExp(p, 'i').test(line)) {
           const key = `${i}:${api.id}:sdk`;
           if (seen.has(key)) continue;
           seen.add(key);
