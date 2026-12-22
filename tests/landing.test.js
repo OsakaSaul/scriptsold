@@ -136,6 +136,7 @@ test('every mapped endpoint in the registry has a verified link, and the page sc
 test('every http link in the page is either in the verified list, the repository, or a vendor notice from the registry', () => {
   const allowed = new Set([...links.endpoints, ...links.alternatives, ...links.general].map((l) => l.url));
   allowed.add('https://github.com/OsakaSaul/scriptsold');
+  allowed.add('https://mentionfox.com/coming-attractions'); // our own sister site's footer link, answered 200 on 2026-12-22 (row 6149)
   allowed.add(`${ORIGIN}/`); // the canonical link
   const own = signupHrefs(ORIGIN, '/');
   allowed.add(own.signup);
