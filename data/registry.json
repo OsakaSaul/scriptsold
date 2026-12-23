@@ -857,6 +857,88 @@
           "noEquivalentReason": "FoxAPIs reads a single Pinterest pin by its address (POST /v1/visual/pinterest/pin). That is not the same call as the old listing calls, so nothing is mapped."
         }
       ]
+    },
+    {
+      "id": "drift-api",
+      "name": "Drift API (Salesloft)",
+      "status": "scheduled",
+      "date": "2027-01-31",
+      "summary": "Salesloft's Drift Sunset FAQ says Drift is retired on 31 January 2027 and that custom integrations built on the Drift API must be replaced before then; the chat widget stops working after that date. Data is kept offline for export requests until 30 April 2027 and deleted on 1 May 2027.",
+      "source": {
+        "url": "https://help.salesloft.com/s/article/Drift-Sunset-FAQ",
+        "read_on": "2026-12-23"
+      },
+      "hosts": [
+        "driftapi.com"
+      ],
+      "requirePath": false,
+      "endpoints": [
+        {
+          "id": "all",
+          "name": "Every Drift API call",
+          "method": "GET",
+          "oldPath": "/contacts",
+          "pathPattern": "^/.*$",
+          "oldPathStatus": "host from the vendor's own developer docs; the FAQ retires the whole API, so every path matches",
+          "mapping": null,
+          "noEquivalentReason": "FoxAPIs has no chat, contact or conversation API like Drift's, so nothing is mapped. For the website chat itself, GetFoxChat (ours) answers visitors from your own pages; it does not book meetings or route visitors to reps."
+        }
+      ]
+    },
+    {
+      "id": "explorium-api",
+      "name": "Explorium API (AgentSource)",
+      "status": "scheduled",
+      "date": "2026-12-31",
+      "summary": "Explorium's own home page, read on 23 December 2026, says Explorium is shutting down and will cease operations in December 2026. It gives the month, not a day, so the date shown is the last day of that month.",
+      "source": {
+        "url": "https://www.explorium.ai/",
+        "read_on": "2026-12-23"
+      },
+      "hosts": [
+        "api.explorium.ai"
+      ],
+      "requirePath": false,
+      "endpoints": [
+        {
+          "id": "all",
+          "name": "Every Explorium API call",
+          "method": "POST",
+          "oldPath": "/v1/businesses",
+          "pathPattern": "^/.*$",
+          "oldPathStatus": "host and path as commonly called; Explorium's developer docs are offline and the home page does not print them",
+          "mapping": null,
+          "noEquivalentReason": "Explorium sold bulk company and prospect search with contact data. FoxAPIs has no bulk search like that, so nothing is mapped."
+        }
+      ]
+    },
+    {
+      "id": "reddit-public-data-api",
+      "name": "Reddit API (unregistered apps)",
+      "status": "scheduled",
+      "date": "2027-01-12",
+      "summary": "TechCrunch reported on 30 September 2026 that Reddit's public API access ends by March 2027, that RSS feeds end, and that apps and bots must register with Reddit before 12 January 2027 or lose access after that date. The date shown is that registration deadline; public access for everyone left ends by March 2027.",
+      "source": {
+        "url": "https://techcrunch.com/2026/09/30/reddit-is-killing-rss-feeds-ending-public-api-access-because-of-ai-bots/",
+        "read_on": "2026-12-23"
+      },
+      "hosts": [
+        "oauth.reddit.com",
+        "www.reddit.com"
+      ],
+      "requirePath": true,
+      "endpoints": [
+        {
+          "id": "data",
+          "name": "Listing and OAuth API reads",
+          "method": "GET",
+          "oldPath": "/r/{subreddit}/new.json",
+          "pathPattern": "(\\.json$|^/api/|^/r/[^/]+/(new|hot|top|comments)|^/user/[^/]+/about)",
+          "oldPathStatus": "hosts and paths as commonly called; Reddit's own post could not be opened from here (403) and the article does not print them",
+          "mapping": null,
+          "noEquivalentReason": "FoxAPIs' Reddit endpoints answer 503 temporarily unavailable today, so nothing is mapped. Reddit names its Developer Platform for registered apps, or a commercial data deal."
+        }
+      ]
     }
   ]
 }

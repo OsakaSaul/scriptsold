@@ -19,7 +19,7 @@ const visibleText = (html) => html
   .replace(/<[^>]*>/g, ' ');
 
 test('there is one page per registry entry and nothing else under public/dead', () => {
-  assert.equal(registry.apis.length, 22);
+  assert.equal(registry.apis.length, 25);
   const dirs = readdirSync(deadDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
   assert.deepEqual(dirs, registry.apis.map((a) => a.id).sort());
 });
@@ -147,12 +147,12 @@ test('adding or removing an entry adds or removes its page and nothing else chan
   const dir = mkdtempSync(join(tmpdir(), 'dead-pages-'));
   try {
     buildDeadPages({ write: true, registry, catalog, linkCheck, origin, outDir: dir });
-    assert.equal(readdirSync(dir).length, 22);
+    assert.equal(readdirSync(dir).length, 25);
     const r = structuredClone(registry);
     const gone = r.apis.pop();
     buildDeadPages({ write: true, registry: r, catalog, linkCheck, origin, outDir: dir });
     assert.ok(!existsSync(join(dir, gone.id)));
-    assert.equal(readdirSync(dir).length, 21);
+    assert.equal(readdirSync(dir).length, 24);
     for (const a of r.apis) assert.equal(readFileSync(join(dir, a.id, 'index.html'), 'utf8'), built.get(a.id));
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -50,7 +50,7 @@ test('facts and provenance sentence for every endpoint (27 of 39 use the fixed s
     else { assert.ok(d.includes(`<p>${NONE}</p>`)); fixed++; }
     assert.ok(d.includes('Example call built from the registry'));
   }
-  assert.equal(allEndpoints.length, 39);
+  assert.equal(allEndpoints.length, 42);
   assert.equal(fixed, allEndpoints.filter(({ ep }) => !ep.oldPathStatus).length);
   assert.equal(fixed, 27);
 });

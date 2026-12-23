@@ -7,6 +7,8 @@ export const DOMAINS = [
   "computerworld.com",
   "crunchbase.com",
   "dataforseo.com",
+  "driftapi.com",
+  "explorium.ai",
   "facebook.com",
   "fullcontact.com",
   "google.com",
@@ -19,8 +21,11 @@ export const DOMAINS = [
   "pinterest.biz",
   "pinterest.com",
   "proxycurl.com",
+  "reddit.com",
   "reversecontact.com",
+  "salesloft.com",
   "securityweek.com",
+  "techcrunch.com",
   "thenextweb.com",
   "twitter.com",
   "x.com",
@@ -56,12 +61,20 @@ export const ENTRIES = [
     "label": "the old microblog stream"
   },
   {
+    "name": "Reddit API (unregistered apps)",
+    "label": "the old forum data API"
+  },
+  {
     "name": "Google Custom Search JSON API",
     "label": "the old custom search API"
   },
   {
     "name": "X API v1.1 help/configuration",
     "label": "the old configuration API"
+  },
+  {
+    "name": "Explorium API (AgentSource)",
+    "label": "the old company search API"
   },
   {
     "name": "Instagram Basic Display API",
@@ -82,6 +95,10 @@ export const ENTRIES = [
   {
     "name": "Pinterest API v3 and v4",
     "label": "the old pin-board API"
+  },
+  {
+    "name": "Drift API (Salesloft)",
+    "label": "the old website chat API"
   },
   {
     "name": "Yahoo BOSS Search API",
@@ -158,6 +175,13 @@ export const TERMS = [
     "token": "jobboard"
   },
   {
+    "match": "AgentSource",
+    "label": "the old data product",
+    "token": "olddata",
+    "caseSensitive": true,
+    "word": true
+  },
+  {
     "match": "FullContact",
     "label": "the old vendor",
     "token": "oldvendor"
@@ -178,9 +202,23 @@ export const TERMS = [
     "token": "trafficdata"
   },
   {
+    "match": "TechCrunch",
+    "label": "a news site",
+    "token": "news",
+    "caseSensitive": true,
+    "word": true
+  },
+  {
     "match": "thenextweb",
     "label": "a news site",
     "token": "news"
+  },
+  {
+    "match": "Explorium",
+    "label": "the old data vendor",
+    "token": "olddata",
+    "caseSensitive": true,
+    "word": true
   },
   {
     "match": "Instagram",
@@ -203,9 +241,21 @@ export const TERMS = [
     "token": "oldservice"
   },
   {
+    "match": "Salesloft",
+    "label": "the chat vendor",
+    "token": "chatvendor",
+    "caseSensitive": true,
+    "word": true
+  },
+  {
     "match": "Clearbit",
     "label": "the old vendor",
     "token": "oldvendor"
+  },
+  {
+    "match": "driftapi",
+    "label": "the old chat service",
+    "token": "oldchat"
   },
   {
     "match": "Facebook",
@@ -272,9 +322,22 @@ export const TERMS = [
     "token": "oldvendor"
   },
   {
+    "match": "Reddit",
+    "label": "the forum site",
+    "token": "forum",
+    "word": true
+  },
+  {
     "match": "Alexa",
     "label": "the old ranking service",
     "token": "oldrank"
+  },
+  {
+    "match": "Drift",
+    "label": "the old chat service",
+    "token": "oldchat",
+    "caseSensitive": true,
+    "word": true
   },
   {
     "match": "Lusha",

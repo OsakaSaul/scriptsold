@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Reddit API (unregistered apps) ending 2027-01-12: no FoxAPIs equivalent</title>
+<meta name="description" content="TechCrunch reported on 30 September 2026 that Reddit's public API access ends by March 2027, that RSS feeds end, and that apps and bots must register with Reddit before 12 January 2027 or lose access after that date. The date shown is that registration deadline; public access for everyone left ends by March 2027.">
+<link rel="canonical" href="https://scriptsold.com/dead/reddit-public-data-api/">
+<link rel="stylesheet" href="/styles.css">
+<script src="/video-gate.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content">Skip to the page</a>
+<header class="top">
+<h1>Reddit API (unregistered apps) ending 2027-01-12: no FoxAPIs equivalent</h1>
+<p class="lead"><a href="/" title="Back to the paste box" aria-label="Back to the paste box">Back to the paste box</a> or <a href="/graveyard" title="Back to the graveyard" aria-label="Back to the graveyard">back to the graveyard</a>.</p>
+</header>
+<main id="main-content">
+<section aria-labelledby="h-status">
+<h2 id="h-status">What ended and when</h2>
+<p><span class="badge scheduled">scheduled 2027-01-12</span> Reddit API (unregistered apps) ending 2027-01-12.</p>
+<p class="dead-summary">TechCrunch reported on 30 September 2026 that Reddit's public API access ends by March 2027, that RSS feeds end, and that apps and bots must register with Reddit before 12 January 2027 or lose access after that date. The date shown is that registration deadline; public access for everyone left ends by March 2027.</p>
+<p><a href="https://techcrunch.com/2026/09/30/reddit-is-killing-rss-feeds-ending-public-api-access-because-of-ai-bots/" target="_blank" rel="noopener noreferrer" title="Source notice for Reddit API (unregistered apps) (opens in a new tab)" aria-label="Source notice for Reddit API (unregistered apps), opens in a new tab">Source notice</a>, read 2026-12-23.</p>
+</section>
+<section aria-labelledby="h-calls">
+<h2 id="h-calls">Old call and revived code</h2>
+<details id="ep-data" open>
+<summary>Listing and OAuth API reads: <code>GET /r/{subreddit}/new.json</code></summary>
+<h3>The old call</h3>
+<dl class="dead-facts">
+<dt>Method</dt><dd>GET</dd>
+<dt>Host</dt><dd><code>oauth.reddit.com</code>; the registry also lists <code>www.reddit.com</code></dd>
+<dt>Path</dt><dd><code>/r/{subreddit}/new.json</code></dd>
+<dt>Parameters</dt><dd>none listed</dd>
+</dl>
+<p>hosts and paths as commonly called; Reddit's own post could not be opened from here (403) and the article does not print them</p>
+<h4>Example call built from the registry</h4>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall(subreddit) {
+  const res = await fetch(`https://oauth.reddit.com/r/${subreddit}/new.json`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call(subreddit):
+    response = requests.get(f&quot;https://oauth.reddit.com/r/{subreddit}/new.json&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code>curl -X GET &quot;https://oauth.reddit.com/r/$SUBREDDIT/new.json&quot;
+</code></pre>
+<h3>No FoxAPIs equivalent</h3>
+<p>FoxAPIs' Reddit endpoints answer 503 temporarily unavailable today, so nothing is mapped. Reddit names its Developer Platform for registered apps, or a commercial data deal.</p>
+<p>The example call is left as it is, with the engine's marker.</p>
+<p class="dead-label">JavaScript</p>
+<pre tabindex="0"><code>async function oldCall(subreddit) {
+  // RESURRECT: no FoxAPIs equivalent
+  const res = await fetch(`https://oauth.reddit.com/r/${subreddit}/new.json`, { method: &quot;GET&quot; });
+  return res.json();
+}
+</code></pre>
+<p class="dead-label">Python</p>
+<pre tabindex="0"><code>def old_call(subreddit):
+    # RESURRECT: no FoxAPIs equivalent
+    response = requests.get(f&quot;https://oauth.reddit.com/r/{subreddit}/new.json&quot;)
+    return response.json()
+</code></pre>
+<p class="dead-label">curl</p>
+<pre tabindex="0"><code># RESURRECT: no FoxAPIs equivalent
+curl -X GET &quot;https://oauth.reddit.com/r/$SUBREDDIT/new.json&quot;
+</code></pre>
+</details>
+</section>
+<section aria-labelledby="h-try">
+<h2 id="h-try">Try it</h2>
+<p>There is no sample button on this page, because no compat route with a recorded sample exists for it.</p>
+<ul>
+<li><strong>Listing and OAuth API reads</strong>: No FoxAPIs equivalent. FoxAPIs' Reddit endpoints answer 503 temporarily unavailable today, so nothing is mapped. Reddit names its Developer Platform for registered apps, or a commercial data deal.</li>
+</ul>
+</section>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. Names are used only to say which service your code calls.</p>
+<p>Built for Kiroween 2026. Source and licence (MIT): <a href="https://github.com/OsakaSaul/scriptsold" target="_blank" rel="noopener noreferrer" title="Source code on GitHub (opens in a new tab)" aria-label="Source code on GitHub, opens in a new tab">github.com/OsakaSaul/scriptsold</a>.</p>
+</footer>
+<script type="module" src="/video-page.js"></script>
+</body>
+</html>

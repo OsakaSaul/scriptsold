@@ -33,8 +33,8 @@ test('example calls hold no header, key or value', () => {
   }
 });
 
-test('titleFor follows the table for all 22 entries', () => {
-  assert.equal(registry.apis.length, 22);
+test('titleFor follows the table for all 25 entries', () => {
+  assert.equal(registry.apis.length, 25);
   const count = {};
   for (const e of registry.apis) {
     const t = titleFor(e);
@@ -52,7 +52,7 @@ test('titleFor follows the table for all 22 entries', () => {
     'ended/unverified': 1,
     'ended/unmapped': 11,
     'scheduled/mapped': 1,
-    'scheduled/unmapped': 1,
+    'scheduled/unmapped': 4,
     'moved/mapped': 2,
     'moved/unmapped': 3,
   });
@@ -78,10 +78,10 @@ test('partialNotice: every mapped entry has one, unmapped entries have none, tex
   }
 });
 
-test('the engine finds all 117 example calls exactly once as the right entry and endpoint', () => {
+test('the engine finds all 126 example calls exactly once as the right entry and endpoint', () => {
   const endpoints = registry.apis.reduce((n, a) => n + a.endpoints.length, 0);
-  assert.equal(endpoints, 39);
-  assert.equal(assertDetected(registry, catalog), 117);
+  assert.equal(endpoints, 42);
+  assert.equal(assertDetected(registry, catalog), 126);
 });
 
 test('a registry change that breaks detection fails with the entry and endpoint named', () => {

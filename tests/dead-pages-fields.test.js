@@ -77,7 +77,7 @@ test('no currency amount and no typed credit amount outside the snapshot text', 
 test('only the Proxycurl page has the try-it box', () => {
   const withBox = [...built].filter(([, html]) => html.includes('data-try-route')).map(([id]) => id);
   assert.deepEqual(withBox, ['proxycurl']);
-  assert.equal(registry.apis.length - withBox.length, 21);
+  assert.equal(registry.apis.length - withBox.length, 24);
 });
 
 test('the Proxycurl box: fixed route, labelled button, live region, noscript curl on the origin, no disabled button', () => {

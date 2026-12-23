@@ -26,9 +26,9 @@ test('the committed sitemap equals the build output', () => {
   assert.equal(read('public', 'robots.txt'), robotsTxt(origin));
 });
 
-test('the URL set equals the built pages: home, examples, graveyard and one per entry (25 today)', () => {
-  assert.equal(registry.apis.length, 22);
-  assert.equal(locs.length, 25);
+test('the URL set equals the built pages: home, examples, graveyard and one per entry (28 today)', () => {
+  assert.equal(registry.apis.length, 25);
+  assert.equal(locs.length, 28);
   assert.deepEqual(locs, pageUrls(origin, registry));
   assert.deepEqual(locs.map((u) => fileFor(u).replace(/\\/g, '/')).sort(), [...PAGES].sort());
   assert.equal(new Set(locs).size, locs.length);
@@ -52,7 +52,7 @@ test('the sitemap is well-formed, plain, and has no lastmod', () => {
     else stack.push(t[2]);
   }
   assert.equal(stack.length, 0);
-  assert.equal((xml.match(/<url>/g) || []).length, 25);
+  assert.equal((xml.match(/<url>/g) || []).length, 28);
   assert.ok(!/&(?!amp;|lt;|gt;|quot;|apos;)/.test(xml));
 });
 
