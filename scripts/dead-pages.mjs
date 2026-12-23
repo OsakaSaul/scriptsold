@@ -306,6 +306,30 @@ ${items.join('\n')}
 </section>`;
 }
 
+// Row 6308: no dead page is a dead end. Each one ends with the nearest replacement we can source (the one the vendor's
+// own notice names, from data/successors.json), the API's status page when it has one, the Doomsday Check, the code
+// scan and the API Sunset Calendar.
+export function loadSuccessors() {
+  return JSON.parse(readFileSync(join(root, 'data', 'successors.json'), 'utf8'));
+}
+const ext = (href, text, tip) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(tip)} (opens in a new tab)" aria-label="${esc(text)}: ${esc(tip)}, opens in a new tab">${esc(text)}</a>`;
+export function whereNextSection(entry, successors = { apis: {}, service_pages: [] }) {
+  const s = successors.apis?.[entry.id];
+  const hasService = (successors.service_pages || []).includes(entry.id);
+  const items = [];
+  if (s && /^https:\/\//.test(s.url)) items.push(`<li>The nearest replacement, named in ${esc(entry.name)}'s own notice: ${ext(s.url, s.name, `${s.name}, the replacement the notice names`)}.</li>`);
+  if (hasService) items.push(`<li>${ext(`https://watch.scriptsold.com/service/${entry.id}/`, `${entry.name}: status and replacements`, `Its end date, its notice and every replacement we have recorded`)}.</li>`);
+  items.push(`<li>${ext('https://scriptsold.com/doomsday', 'Doomsday Check', 'Type any company you depend on and see its warning signs, free')}: is another company you depend on about to end something?</li>`);
+  items.push(`<li>${ext('https://scriptsold.com/scan/', 'Scan your code', 'Find every API and package your code depends on, and which are ending')}: which dead or dying APIs your code still calls.</li>`);
+  items.push(`<li>${ext('https://watch.scriptsold.com/calendar/', 'API Sunset Calendar', 'Every recorded end date, with what breaks and what to move to')}: every end date we have recorded.</li>`);
+  return `<section aria-labelledby="h-next">
+<h2 id="h-next">Where to go now</h2>
+${s ? '' : `<p>No replacement for ${esc(entry.name)} is named in its notice. These still help:</p>\n`}<ul>
+${items.join('\n')}
+</ul>
+</section>`;
+}
+
 export function renderPage(entry, ctx = {}) {
   if (!ctx.registry) Object.assign(ctx, loadData());
   if (!ctx.links) ctx.links = loadFoxLinks();
@@ -355,6 +379,7 @@ ${mapped.map((ep) => fieldsBlock(entry, ep, ctx.routes)).join('\n')}
   if (hasCompatRoute(entry, ctx.routes)) {
     parts.push(`<section aria-labelledby="h-key">\n<h2 id="h-key">Your own FoxAPIs key</h2>\n<p>Live answers from the compat route and the revived code need a FoxAPIs key.</p>\n${signupParagraph(origin, `/dead/${entry.id}/`)}\n</section>`);
   }
+  parts.push(whereNextSection(entry, ctx.successors || (ctx.successors = loadSuccessors())));
   const script = tryIt.includes('data-try-route') ? '\n<script src="/dead/try-it.js" defer></script>' : '';
   return `<!doctype html>
 <html lang="en">

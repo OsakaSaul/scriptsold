@@ -1,0 +1,90 @@
+{
+  "note": "Row 6308: the replacement each vendor notice names, copied from the Sunset Watch registry, and which APIs have a page at watch.scriptsold.com/service/<id>/.",
+  "apis": {
+    "clearbit-logo": {
+      "name": "logo.dev",
+      "url": "https://www.logo.dev/",
+      "from": "https://watch.scriptsold.com/service/clearbit-logo/"
+    },
+    "bing-search": {
+      "name": "Grounding with Bing Search (Azure AI Agents)",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/bing-grounding",
+      "from": "https://watch.scriptsold.com/service/bing-search/"
+    },
+    "instagram-basic-display": {
+      "name": "Instagram API with Instagram Login (or with Facebook Login)",
+      "url": "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login",
+      "from": "https://watch.scriptsold.com/service/instagram-basic-display/"
+    },
+    "reversecontact-legacy": {
+      "name": "Reverse Contact Enrich (POST /v2/enrich/persons) and People search (/v2/search/people)",
+      "url": "https://docs.reversecontact.com/changes",
+      "from": "https://watch.scriptsold.com/service/reversecontact-legacy/"
+    },
+    "lusha-person-v2": {
+      "name": "Lusha API V3",
+      "url": "https://docs.lusha.com/tutorials/v3-migration-guide",
+      "from": "https://watch.scriptsold.com/service/lusha-person-v2/"
+    },
+    "google-custom-search": {
+      "name": "Vertex AI Search",
+      "url": "https://cloud.google.com/use-cases/site-search",
+      "from": "https://watch.scriptsold.com/service/google-custom-search/"
+    },
+    "google-plus-api": {
+      "name": "Google Sign-In and the Google People API",
+      "url": "https://developers.google.com/people",
+      "from": "https://watch.scriptsold.com/service/google-plus-api/"
+    },
+    "x-v11-statuses-filter": {
+      "name": "X API v2 filtered stream",
+      "url": "https://docs.x.com/x-api/posts/filtered-stream/introduction",
+      "from": "https://watch.scriptsold.com/service/x-v11-statuses-filter/"
+    },
+    "x-v11-legacy-dm": {
+      "name": "X Direct Message endpoints (X API v2 Direct Messages today)",
+      "url": "https://docs.x.com/x-api/direct-messages/manage/introduction",
+      "from": "https://watch.scriptsold.com/service/x-v11-legacy-dm/"
+    },
+    "instagram-legacy-api": {
+      "name": "Instagram Platform API (Graph API)",
+      "url": "https://developers.facebook.com/docs/instagram-platform",
+      "from": "https://watch.scriptsold.com/service/instagram-legacy-api/"
+    },
+    "yahoo-boss": {
+      "name": "Yahoo Partner Ads (YPA)",
+      "url": "https://web.archive.org/web/20160914184602/https://developer.yahoo.com/boss/search/",
+      "from": "https://watch.scriptsold.com/service/yahoo-boss/"
+    },
+    "drift-api": {
+      "name": "1Mind (named by Salesloft for Drift chat)",
+      "url": "https://www.1mind.com/",
+      "from": "https://watch.scriptsold.com/service/drift-api/"
+    }
+  },
+  "service_pages": [
+    "alexa-awis",
+    "bing-search",
+    "clearbit-enrichment",
+    "clearbit-logo",
+    "crunchbase-v3",
+    "dataforseo-pinterest",
+    "drift-api",
+    "fullcontact-v2-company",
+    "google-custom-search",
+    "google-plus-api",
+    "instagram-basic-display",
+    "instagram-legacy-api",
+    "linkedin-open-apis",
+    "lusha-person-v2",
+    "pinterest-v3-v4",
+    "proxycurl",
+    "reversecontact-activities",
+    "reversecontact-legacy",
+    "x-v11-help-configuration",
+    "x-v11-legacy-dm",
+    "x-v11-search",
+    "x-v11-statuses-filter",
+    "yahoo-boss"
+  ]
+}
