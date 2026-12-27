@@ -23,10 +23,12 @@ mentionfox.com (MentionFox), foxplug.com (FoxPlug), getfoxchat.com (GetFoxChat, 
 - Deploy: `npm run deploy` (scripts/deploy-preview.ps1: tests, build, wrangler pages deploy; wrangler must be logged in). Mail goes through Amazon SES.
 - Status: live since 2026-11-30; answered 200 on 2026-12-07.
 
-## CC QUEUE: STOP WHEN EMPTY (Saul 2026-12-08, T4063; every repo)
-When no claimable row exists, stop with ONE line; never a bare QUEUE EMPTY while rows wait (T9872). Count first: `select count(*) filter (where created_at <= now()) claimable_now, count(*) total_queued, min(created_at) filter (where created_at > now()) next_unlock from cc_tasks where status='queued';` If total_queued > 0: `0 claimable now, <total_queued> staggered for later, next unlocks at <next_unlock, YYYY-MM-DD HH:MM UTC> - STOPPED`. Only when total_queued = 0: `QUEUE EMPTY - STOPPED`.
-Do not poll, sleep, or schedule re-checks. Saul or Claude restarts you. Dated future rows are not a reason to wait.
-Why: idle windows were spending weekly usage by re-checking an empty queue every few minutes.
+## CC QUEUE: 0 CLAIMABLE = TIMED WAIT, NOT STOP (Saul 2026-12-28, row 7053; replaces T4063 and T3813; every repo)
+When a claim returns no row, count: `select count(*) filter (where created_at <= now()) claimable_now, count(*) total_queued, min(created_at) filter (where created_at > now()) next_unlock from cc_tasks where status='queued';`
+- next_unlock is within 12 hours: DO NOT STOP. Set Claude Code's own one-time timer (CronCreate, recurring false, PC time = JST, prompt `next`) for 1 minute after next_unlock, but at most 30 minutes ahead. Write one line, `0 claimable now, next unlocks <HH:MM JST>, I look again at <HH:MM JST>`, and end the turn. The timer wakes the window: it claims, or sets the next timer. One timer at a time; a window that already runs a /loop on the queue needs none.
+- Nothing unlocks within 12 hours: `0 claimable now, <total_queued> staggered for later, next unlocks at <YYYY-MM-DD HH:MM JST> - STOPPED`. total_queued = 0: `QUEUE EMPTY - STOPPED`. Saul says stop: delete the timer (CronDelete) and stop.
+- While waiting: no reading, no reports, no shell sleep, no worker file, no launcher script, no background program. The timer lives in the open window: a closed window or a sleeping PC does not wake.
+Why: on 27 December two windows stopped with 36 rows due from 00:15 JST on, and the night was lost.
 
 ## APPROVAL QUESTIONS: DO IT THE PLAIN WAY (Saul 2026-12-23, the same words in every repo)
 Approval questions slow us down and kill overnight runs (22 Dec: all four windows stood still for hours). Each kind below has a plain way that does not ask. Use it from the start.
