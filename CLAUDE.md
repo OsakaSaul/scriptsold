@@ -43,3 +43,11 @@ THE REST. A step that truly deletes, replaces or sends is never disguised, split
 
 ## TEST EMAILS (Saul 2026-12-28, cc_tasks row 7190; the same words in every repo)
 Test emails: send one only when rendering to a file cannot prove the point. The subject starts with [TEST]. It goes to Saul's cctest address (written in the CLAUDE.md of our private repos), never to his ordinary addresses, unless the test is about that very address. Name the test mail (subject and time) in the report so that Claude can check it and remove it. A mail Saul must judge is marked NEEDS SAUL in the report; the mail alone is not enough.
+
+## NOBODY LOOKS: before anything runs by itself
+Before you build a timer, queue, worker, mail or anything else that runs without somebody pressing, write these five answers into the code beside it and into the report:
+1. WHO looks at the result (a name, a group, or "visitors through search"). Nobody: do not build it.
+2. HOW WE KNOW that somebody looked (the table or number that shows the last look). No such number: build that first.
+3. WHAT ONE PERSON COSTS who never comes back: a day, a month, in dollars.
+4. WHEN IT STOPS BY ITSELF: work for one person runs only while he was active in the last 7 days, otherwise when he opens the page or presses, with the old result and its date shown at once.
+5. TEXT BEFORE VOICE, VOICE BEFORE VIDEO, each only after a yes to the one before.
