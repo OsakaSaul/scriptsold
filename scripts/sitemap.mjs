@@ -4,7 +4,7 @@ import { esc } from './page-parts.mjs';
 
 // Pages of scriptsold.com that another repository (sunset-watch, a Worker) serves on the same host. Each one was read on
 // 30 December 2026: answer 200, open to search engines, canonical link equal to the address written here.
-export const WORKER_PATHS = ['/scan/', '/ci/', '/ci/retired-ai-model-check/', '/package/', '/runtime/', '/google-custom-search/', '/openai-tts-whisper/', '/firebase-dynamic-links/', '/prescience', '/doomsday', '/aftergame', '/how-to-escape-a-dead-api', '/exit-plan', '/pricing', '/bot'];
+export const WORKER_PATHS = ['/scan/', '/ci/', '/ci/retired-ai-model-check/', '/package/', '/runtime/', '/google-custom-search/', '/openai-tts-whisper/', '/firebase-dynamic-links/', '/gemini-flash-vertex/', '/prescience', '/doomsday', '/aftergame', '/how-to-escape-a-dead-api', '/exit-plan', '/pricing', '/bot'];
 
 // The forms Cloudflare Pages serves without a redirect: /examples, not /examples.html.
 export function pageUrls(origin, registry) {
