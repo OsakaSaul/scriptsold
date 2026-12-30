@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { data, root } from './helpers.js';
-import { pageUrls, sitemapXml, robotsTxt } from '../scripts/sitemap.mjs';
+import { pageUrls, sitemapXml, robotsTxt, WORKER_PATHS } from '../scripts/sitemap.mjs';
 import { graveyardPage } from '../scripts/build-site.mjs';
 import { PAGES } from './pages.js';
 
@@ -11,7 +11,10 @@ const { registry } = data;
 const origin = JSON.parse(readFileSync(join(root, 'data', 'site.json'), 'utf8')).origin;
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
 const xml = read('public', 'sitemap.xml');
-const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+const all = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+// The pages of the Worker on the same host have no file here; everything else must have one.
+const worker = WORKER_PATHS.map((p) => origin + p);
+const locs = all.filter((u) => !worker.includes(u));
 
 // The public file for a sitemap URL, the way Cloudflare Pages serves it.
 function fileFor(url) {
@@ -34,6 +37,12 @@ test('the URL set equals the built pages: home, examples, graveyard and one per 
   assert.equal(new Set(locs).size, locs.length);
 });
 
+test('the pages of the Worker stand in the sitemap once, and none of them has a file here', () => {
+  assert.deepEqual(all.filter((u) => worker.includes(u)), worker);
+  assert.equal(new Set(all).size, all.length);
+  for (const u of worker) assert.ok(!existsSync(join(root, 'public', fileFor(u))), `${u} has a file here too`);
+});
+
 test('every URL is absolute https on the origin and its file exists', () => {
   for (const u of locs) {
     assert.ok(u.startsWith(`${origin}/`), u);
@@ -52,7 +61,7 @@ test('the sitemap is well-formed, plain, and has no lastmod', () => {
     else stack.push(t[2]);
   }
   assert.equal(stack.length, 0);
-  assert.equal((xml.match(/<url>/g) || []).length, 28);
+  assert.equal((xml.match(/<url>/g) || []).length, 28 + worker.length);
   assert.ok(!/&(?!amp;|lt;|gt;|quot;|apos;)/.test(xml));
 });
 
